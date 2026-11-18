@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "category": "vocabulary",
+    "type": "mcq",
+    "question": "Which word means the opposite of 'Happy'?",
+    "options": ["Joyful", "Sad", "Excited", "Cheerful"],
+    "answer": "Sad"
+  },
+  {
+    "id": 2,
+    "category": "vocabulary",
+    "type": "mcq",
+    "question": "Which of these is a fruit?",
+    "options": ["Carrot", "Potato", "Apple", "Onion"],
+    "answer": "Apple"
+  },
+  {
+    "id": 3,
+    "category": "vocabulary",
+    "type": "fib_mcq",
+    "question": "The sun rises in the ____.",
+    "options": ["West", "North", "East", "South"],
+    "answer": "East"
+  },
+  {
+    "id": 4,
+    "category": "vocabulary",
+    "type": "mcq",
+    "question": "What is the meaning of 'Tiny'?",
+    "options": ["Huge", "Small", "Heavy", "Fast"],
+    "answer": "Small"
+  },
+  {
+    "id": 5,
+    "category": "numbers",
+    "type": "mcq",
+    "question": "What is 8 + 7?",
+    "options": ["13", "14", "15", "16"],
+    "answer": "15"
+  },
+  {
+    "id": 6,
+    "category": "numbers",
+    "type": "fib_mcq",
+    "question": "20 - ____ = 12",
+    "options": ["6", "7", "8", "9"],
+    "answer": "8"
+  },
+  {
+    "id": 7,
+    "category": "numbers",
+    "type": "mcq",
+    "question": "Which number is the greatest?",
+    "options": ["34", "43", "39", "29"],
+    "answer": "43"
+  },
+  {
+    "id": 8,
+    "category": "patterns",
+    "type": "mcq",
+    "question": "What comes next? 2, 4, 6, 8, ____",
+    "options": ["9", "10", "11", "12"],
+    "answer": "10"
+  },
+  {
+    "id": 9,
+    "category": "patterns",
+    "type": "mcq",
+    "question": "What comes next? Circle, Square, Circle, Square, ____",
+    "options": ["Triangle", "Circle", "Rectangle", "Star"],
+    "answer": "Circle"
+  },
+  {
+    "id": 10,
+    "category": "patterns",
+    "type": "fib_mcq",
+    "question": "5, 10, 15, 20, ____",
+    "options": ["22", "24", "25", "30"],
+    "answer": "25"
+  }
+]

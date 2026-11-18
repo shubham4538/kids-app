@@ -1,0 +1,109 @@
+<!doctype html>
+<!--
+  Lumio account deletion page (Google Play requires a web link for this).
+  The parent signs in with the child's phone number (OTP), then schedules
+  deletion. Same server function as the app: request_account_deletion().
+  Signing in again before the date (app or this page) cancels it.
+  Host with the rest of web/. Guide: docs/account-deletion.md
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delete account · Lumio</title>
+  <style>
+    :root { --accent: #8D56EB; --text: #1F2937; --muted: #6B7280; --border: #E5E7EB; --ok: #46A302; --bad: #E54848; --bg: #FFFFFF; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--bg); }
+    main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+    h1 { margin: 0 0 4px; } p, li { color: var(--muted); }
+    .card { border: 2px solid var(--border); border-radius: 16px; padding: 16px; margin: 12px 0; }
+    input { width: 100%; padding: 14px; font-size: 18px; border: 2px solid var(--border); border-radius: 12px; }
+    button { width: 100%; padding: 14px; margin-top: 12px; font-size: 16px; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 12px; cursor: pointer; }
+    button.danger { background: var(--bad); }
+    button:disabled { opacity: .5; }
+    .msg { margin-top: 12px; font-weight: 600; } .ok { color: var(--ok); } .bad { color: var(--bad); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Delete a <span class="app"></span> account</h1>
+  <p>For parents. Sign in with your child's phone number to permanently delete the account.</p>
+  <div class="card">
+    <strong>What is deleted</strong>
+    <ul>
+      <li>Profile (name, age, class, phone, email, photo)</li>
+      <li>All progress, answers, stars, gems, XP, streaks and badges</li>
+      <li>Plans, purchase history and reminders</li>
+    </ul>
+    <p>Photos are deleted straight away. Everything else is deleted after a short waiting period (shown after you confirm), then it can't be recovered. <strong>Signing in again before that date cancels the deletion.</strong> Payment records held by Razorpay are kept by Razorpay as the law requires.</p>
+  </div>
+
+  <section id="step-phone" class="card">
+    <label for="phone">Phone number</label>
+    <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit number" />
+    <button id="send">Send code</button>
+  </section>
+
+  <section id="step-otp" class="card" hidden>
+    <label for="otp">Code sent by SMS</label>
+    <input id="otp" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+    <button id="verify">Verify</button>
+  </section>
+
+  <section id="step-delete" class="card" hidden>
+    <p id="who"></p>
+    <label for="confirm">Type DELETE to confirm</label>
+    <input id="confirm" autocomplete="off" />
+    <button id="delete" class="danger" disabled>Delete account</button>
+  </section>
+
+  <div id="msg" class="msg"></div>
+</main>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script>
+  const cfg = window.CHECKOUT_CONFIG;
+  const db = supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+  const $ = (id) => document.getElementById(id);
+  const say = (text, kind = "") => { $("msg").textContent = text; $("msg").className = "msg " + kind; };
+  const show = (step) => ["phone", "otp", "delete"].forEach((s) => ($("step-" + s).hidden = s !== step));
+  const phone = () => cfg.countryCode + $("phone").value.replace(/\D/g, "");
+  document.querySelectorAll(".app").forEach((el) => (el.textContent = cfg.appName));
+
+  $("send").onclick = async () => {
+    say("");
+    const { error } = await db.auth.signInWithOtp({ phone: phone(), options: { shouldCreateUser: false } });
+    if (error) return say("We couldn't send a code to that number. Is it the number used in the app?", "bad");
+    show("otp");
+  };
+
+  $("verify").onclick = async () => {
+    const { data, error } = await db.auth.verifyOtp({ phone: phone(), token: $("otp").value, type: "sms" });
+    if (error) return say("That code didn't work. Try again.", "bad");
+    say("");
+    $("who").textContent = "Signed in as " + data.user.phone;
+    show("delete");
+  };
+
+  $("confirm").oninput = () => ($("delete").disabled = $("confirm").value.trim() !== "DELETE");
+
+  $("delete").onclick = async () => {
+    $("delete").disabled = true;
+    const { data: { user } } = await db.auth.getUser();
+    // Photos are files, not rows: remove them first
+    const { data: files } = await db.storage.from("avatars").list(user.id);
+    if (files && files.length) await db.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
+    const { data: due, error } = await db.rpc("request_account_deletion");
+    if (error) { $("delete").disabled = false; return say("Something went wrong. Please try again.", "bad"); }
+    await db.auth.signOut({ scope: "local" });
+    show("none");
+    say(due
+      ? "Deletion is scheduled for " + new Date(due).toLocaleDateString() + ". Signing in again before then (in the app or here) cancels it."
+      : "The account and all its data have been deleted.", "ok");
+  };
+</script>
+</body>
+</html>

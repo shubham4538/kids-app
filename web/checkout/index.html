@@ -1,0 +1,124 @@
+<!doctype html>
+<!--
+  Lumio checkout: a parent signs in with the child's phone number (OTP),
+  picks a plan and pays with Razorpay. The plan switches on when Razorpay's
+  webhook reaches the server, not on this page. Host anywhere static
+  (Vercel, Netlify, your site). Guide: docs/subscriptions.md
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upgrade · Lumio</title>
+  <style>
+    :root { --accent: #8D56EB; --text: #1F2937; --muted: #6B7280; --border: #E5E7EB; --ok: #46A302; --bad: #E54848; --bg: #FFFFFF; --soft: #F1EAFE; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--bg); }
+    main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+    h1 { margin: 0 0 4px; } p { color: var(--muted); }
+    .card { border: 2px solid var(--border); border-radius: 16px; padding: 16px; margin: 12px 0; }
+    .plan { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .price { color: var(--accent); font-weight: 700; font-size: 20px; }
+    input { width: 100%; padding: 14px; font-size: 18px; border: 2px solid var(--border); border-radius: 12px; }
+    button { width: 100%; padding: 14px; margin-top: 12px; font-size: 16px; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 12px; cursor: pointer; }
+    button:disabled { opacity: .5; }
+    .msg { margin-top: 12px; font-weight: 600; } .ok { color: var(--ok); } .bad { color: var(--bad); }
+    .test { display: inline-block; padding: 2px 8px; border-radius: 8px; background: #FFF4E5; color: #FF9F0A; font-size: 12px; font-weight: 700; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Upgrade <span id="app"></span></h1>
+  <p>For parents. Sign in with your child's phone number to choose a plan.</p>
+
+  <section id="step-phone" class="card">
+    <label for="phone">Phone number</label>
+    <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit number" />
+    <button id="send">Send code</button>
+  </section>
+
+  <section id="step-otp" class="card" hidden>
+    <label for="otp">Code sent by SMS</label>
+    <input id="otp" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+    <button id="verify">Verify</button>
+  </section>
+
+  <section id="step-plans" hidden>
+    <p id="who"></p>
+    <div id="plans"></div>
+  </section>
+
+  <div id="msg" class="msg"></div>
+</main>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<!-- No SRI on Razorpay: it is updated in place and Razorpay asks not to pin it -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  const cfg = window.CHECKOUT_CONFIG;
+  const db = supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+  const $ = (id) => document.getElementById(id);
+  const say = (text, kind = "") => { $("msg").textContent = text; $("msg").className = "msg " + kind; };
+  const show = (step) => ["phone", "otp", "plans"].forEach((s) => ($("step-" + s).hidden = s !== step));
+  const phone = () => cfg.countryCode + $("phone").value.replace(/\D/g, "");
+  $("app").textContent = cfg.appName;
+
+  $("send").onclick = async () => {
+    say("");
+    const { error } = await db.auth.signInWithOtp({ phone: phone(), options: { shouldCreateUser: false } });
+    if (error) return say("We couldn't send a code to that number. Is it the number used in the app?", "bad");
+    show("otp");
+  };
+
+  $("verify").onclick = async () => {
+    const { error } = await db.auth.verifyOtp({ phone: phone(), token: $("otp").value, type: "sms" });
+    if (error) return say("That code didn't work. Try again.", "bad");
+    say(""); loadPlans();
+  };
+
+  async function loadPlans() {
+    show("plans");
+    const { data: { user } } = await db.auth.getUser();
+    $("who").textContent = "Signed in as " + user.phone;
+    const { data: plans, error } = await db.from("plans").select("id, name, description, price_paise, currency, duration_days")
+      .gt("price_paise", 0).order("sort_order");
+    if (error) return say("Couldn't load plans. Please refresh.", "bad");
+    $("plans").innerHTML = "";
+    for (const p of plans) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<div class="plan"><div><strong></strong><p></p></div><div class="price"></div></div><button>Choose</button>`;
+      card.querySelector("strong").textContent = p.name;
+      card.querySelector("p").textContent = `${p.description} · ${p.duration_days} days`;
+      card.querySelector(".price").textContent = (p.currency === "INR" ? "₹" : p.currency + " ") + p.price_paise / 100;
+      card.querySelector("button").onclick = (e) => buy(p, e.target);
+      $("plans").appendChild(card);
+    }
+  }
+
+  async function buy(plan, button) {
+    button.disabled = true; say("");
+    const { data, error } = await db.functions.invoke("create-order", { body: { plan_id: plan.id } });
+    button.disabled = false;
+    if (error) return say("Couldn't start the payment. Please try again.", "bad");
+    if (data.test_mode) say("TEST MODE: use a Razorpay test card. No real money is charged.");
+
+    new Razorpay({
+      key: data.key_id,
+      order_id: data.order_id,
+      amount: data.amount,
+      currency: data.currency,
+      name: cfg.appName,
+      description: data.plan_name,
+      handler: () => say("Payment received! Premium will appear in the app within a minute. Pull down to refresh on the Plans screen.", "ok"),
+      modal: { ondismiss: () => say("Payment cancelled.") },
+      theme: { color: "#8D56EB" },
+    }).open();
+  }
+
+  db.auth.getSession().then(({ data }) => data.session && loadPlans());
+</script>
+</body>
+</html>

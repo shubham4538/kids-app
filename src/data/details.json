@@ -1,0 +1,26 @@
+[
+  {
+    "id": "full_name",
+    "question": "What's your name?",
+    "type": "text",
+    "placeholder": "Enter your name"
+  },
+  {
+    "id": "date_of_birth",
+    "question": "When's your birthday?",
+    "type": "date",
+    "placeholder": "Select your birthday"
+  },
+  {
+    "id": "gender",
+    "question": "Are you a boy or a girl?",
+    "type": "mcq",
+    "options": ["Boy", "Girl", "Prefer not to say"]
+  },
+  {
+    "id": "grade",
+    "question": "Which class are you studying in?",
+    "type": "mcq",
+    "options": ["LKG", "UKG", "1", "2", "3", "4", "5"]
+  }
+]
