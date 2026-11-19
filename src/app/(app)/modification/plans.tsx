@@ -9,7 +9,8 @@ import StateView from "@/components/layouts/state-view";
 import ProgressBar from "@/components/lesson/progress-bar";
 import ParentGate from "@/components/subscription/parent-gate";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
-import HeaderBack from "@/components/ui/screen-header";
+
+import HeaderBack from "@/components/ui/header-back";
 import { NO_LINK_MESSAGE, UPGRADE_URL } from "@/constants/subscriptions";
 import { useEntitlements, usePlans } from "@/hooks/use-entitlements";
 import { Plan } from "@/services/subscription.service";

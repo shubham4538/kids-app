@@ -16,7 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 
 import Avatar from "@/components/avatar";
-import { ButtonLongSecondary } from "@/components/ui/buttons/button-long";
+import { ButtonSecondary } from "@/components/ui/buttons/button-main";
 import { OptionSelect } from "@/components/ui/buttons/button-option";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
 import DatePicker from "@/components/ui/date-picker";
@@ -270,14 +270,14 @@ function AvatarSheet({
           })}
         </View>
 
-        <ButtonLongSecondary
+        <ButtonSecondary
           title="Upload a photo"
           onPress={onUpload}
-          style={{
-            backgroundColor: colors.purpleLight,
-            borderColor: colors.purpleBorder,
-          }}
-          textStyle={{ color: PURPLE }}
+          // style={{
+          //   backgroundColor: colors.purpleLight,
+          //   borderColor: colors.purpleBorder,
+          // }}
+          // textStyle={{ color: PURPLE }}
         />
       </View>
     </Modal>

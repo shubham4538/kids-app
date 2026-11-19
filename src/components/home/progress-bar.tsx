@@ -1,4 +1,4 @@
-import { useColors } from "@/constants/colors";
+import { colors } from "@/theme/tokens";
 import { StyleSheet, Text, View } from "react-native";
 interface ProgressBarProps {
   progress: number;
@@ -6,7 +6,6 @@ interface ProgressBarProps {
 }
 
 export function QuestProgressBar({ progress, target }: ProgressBarProps) {
-  const colors = useColors();
   const percentage = Math.min(Math.max((progress / target) * 100, 0), 100);
 
   return (

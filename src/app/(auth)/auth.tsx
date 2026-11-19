@@ -11,8 +11,8 @@ import {
 
 import SafeLayout from "@/components/layouts/safe-layout";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
-import { useColors } from "@/constants/colors";
 import { sendOtp, verifyOtp } from "@/services/auth-service";
+import { colors } from "@/theme/tokens";
 
 export default function AuthLayout({
   isSignUp = false,
@@ -27,8 +27,6 @@ export default function AuthLayout({
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const colors = useColors();
-  const styles = createStyles(colors);
 
   const isMobileValid = mobile.length === 10;
   const isOtpValid = otp.length === 6;
@@ -194,111 +192,110 @@ export default function AuthLayout({
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useColors>) =>
-  StyleSheet.create({
-    topBar: {
-      alignItems: "flex-start",
-      marginBottom: 20,
-    },
-    closeButton: {
-      padding: 4,
-    },
-    content: {
-      width: "100%",
-      alignSelf: "center",
-    },
-    title: {
-      fontSize: 28,
-      fontFamily: "QuicksandBold",
-      color: colors.text,
-      textAlign: "center",
-      marginBottom: 24,
-    },
-    container: {
-      marginBottom: 14,
-    },
-    headerRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 6,
-    },
-    labelText: {
-      fontFamily: "QuicksandSemibold",
-      fontSize: 16,
-      color: colors.text,
-    },
-    subText: {
-      fontFamily: "QuicksandMedium",
-      fontSize: 14,
-      color: colors.primary,
-    },
-    input: {
-      height: 50,
-      borderWidth: 2,
-      borderColor: colors.border,
-      borderRadius: 14,
-      paddingHorizontal: 16,
-      fontSize: 16,
-      color: colors.text,
-      backgroundColor: colors.surface,
-      fontFamily: "QuicksandMedium",
-    },
-    disabled: {
-      color: colors.textSecondary,
-    },
-    error: {
-      color: colors.error,
-      fontFamily: "QuicksandMedium",
-      fontSize: 14,
-      marginBottom: 8,
-      textAlign: "center",
-    },
-    buttonSpacer: {
-      marginTop: 4,
-      marginBottom: 16,
-    },
-    dividerContainer: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginVertical: 16,
-    },
-    dividerLine: {
-      flex: 1,
-      height: 1,
-      backgroundColor: colors.border,
-    },
-    dividerText: {
-      marginHorizontal: 12,
-      color: colors.textSecondary,
-      fontSize: 12,
-      fontWeight: "bold",
-    },
-    socialContainer: {
-      flexDirection: "row",
-      gap: 12,
-      marginBottom: 24,
-    },
-    socialButtonWrapper: {
-      flex: 1,
-    },
-    socialButton: {
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 12,
-      height: 48,
-    },
-    footer: {
-      textAlign: "center",
-      color: colors.textSecondary,
-      fontSize: 12,
-      lineHeight: 18,
-      paddingHorizontal: 16,
-    },
-    link: {
-      color: colors.textSecondary,
-      fontWeight: "bold",
-      textDecorationLine: "underline",
-    },
-  });
+const styles = StyleSheet.create({
+  topBar: {
+    alignItems: "flex-start",
+    marginBottom: 20,
+  },
+  closeButton: {
+    padding: 4,
+  },
+  content: {
+    width: "100%",
+    alignSelf: "center",
+  },
+  title: {
+    fontSize: 28,
+    fontFamily: "QuicksandBold",
+    color: colors.text,
+    textAlign: "center",
+    marginBottom: 24,
+  },
+  container: {
+    marginBottom: 14,
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  labelText: {
+    fontFamily: "QuicksandSemibold",
+    fontSize: 16,
+    color: colors.text,
+  },
+  subText: {
+    fontFamily: "QuicksandMedium",
+    fontSize: 14,
+    color: colors.primary,
+  },
+  input: {
+    height: 50,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.surface,
+    fontFamily: "QuicksandMedium",
+  },
+  disabled: {
+    color: colors.textSecondary,
+  },
+  error: {
+    color: colors.error,
+    fontFamily: "QuicksandMedium",
+    fontSize: 14,
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  buttonSpacer: {
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  dividerContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    marginHorizontal: 12,
+    color: colors.textSecondary,
+    fontSize: 12,
+    fontWeight: "bold",
+  },
+  socialContainer: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 24,
+  },
+  socialButtonWrapper: {
+    flex: 1,
+  },
+  socialButton: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    height: 48,
+  },
+  footer: {
+    textAlign: "center",
+    color: colors.textSecondary,
+    fontSize: 12,
+    lineHeight: 18,
+    paddingHorizontal: 16,
+  },
+  link: {
+    color: colors.textSecondary,
+    fontWeight: "bold",
+    textDecorationLine: "underline",
+  },
+});

@@ -6,6 +6,7 @@ import { Subject } from "@/lib/types/subject";
 import ActiveSubjectCard from "../home/subject-card-lg";
 
 export default function SubjectsLayout({ subjects }: { subjects: Subject[] }) {
+  console.log(subjects);
   const openSubject = (id: string) => {
     feedback.tap();
     router.push({ pathname: "/subject/[id]", params: { id } });

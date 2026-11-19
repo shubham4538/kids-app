@@ -13,14 +13,12 @@ import Animated, {
 
 import SafeLayout from "@/components/layouts/safe-layout";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
-import { useColors } from "@/constants/colors";
 import { useUpdateUser } from "@/hooks/use-user";
 import { calculateGrade } from "@/lib/calculate-grade";
 import { clearSetupData, getSetupData } from "@/lib/setup-storage";
+import { colors } from "@/theme/tokens";
 
 export default function AnimationScreen() {
-  const colors = useColors();
-  const styles = createStyles(colors);
   const update = useUpdateUser();
 
   const [animDone, setAnimDone] = useState(false);
@@ -109,43 +107,42 @@ export default function AnimationScreen() {
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useColors>) =>
-  StyleSheet.create({
-    content: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    mascotContainer: {
-      marginBottom: 32,
-      alignItems: "center",
-    },
-    mascotCircle: {
-      width: 120,
-      height: 120,
-      borderRadius: 60,
-      backgroundColor: colors.surface,
-      borderWidth: 2,
-      borderColor: colors.border,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    mascotEmoji: {
-      fontSize: 56,
-    },
-    textContainer: {
-      alignItems: "center",
-    },
-    title: {
-      fontSize: 28,
-      color: colors.text,
-      marginBottom: 8,
-      fontFamily: "QuicksandSemibold",
-    },
-    subtitle: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      textAlign: "center",
-      fontFamily: "QuicksandMedium",
-    },
-  });
+const styles = StyleSheet.create({
+  content: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  mascotContainer: {
+    marginBottom: 32,
+    alignItems: "center",
+  },
+  mascotCircle: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.border,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  mascotEmoji: {
+    fontSize: 56,
+  },
+  textContainer: {
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 28,
+    color: colors.text,
+    marginBottom: 8,
+    fontFamily: "QuicksandSemibold",
+  },
+  subtitle: {
+    fontSize: 16,
+    color: colors.textSecondary,
+    textAlign: "center",
+    fontFamily: "QuicksandMedium",
+  },
+});

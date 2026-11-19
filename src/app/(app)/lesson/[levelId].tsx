@@ -1,149 +1,177 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
 
 import SafeLayout from "@/components/layouts/safe-layout";
 import StateView from "@/components/layouts/state-view";
 import ProgressHeader from "@/components/lesson/progress-header";
-import {
-  OptionAnswer,
-  OptionAnswerImage,
-} from "@/components/ui/buttons/button-option";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
-import { useLesson } from "@/hooks/use-lesson";
-import { useLessonPlay } from "@/lib/lesson/lesson-play";
+import {
+  lessonListKey,
+  useLessonQuestions,
+  useSaveLessonProgress,
+} from "@/hooks/use-lesson";
+import { subjectsKey } from "@/hooks/use-subjects";
 import { useBackConfirm } from "@/lib/navigate-back";
 import { useSpeech } from "@/lib/text-speech";
-import { Lesson } from "@/services/user-lessons";
+import { LessonQuestion } from "@/services/user-lessons";
 import { haptics } from "@/utils/haptics";
-import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
+import { useQueryClient } from "@tanstack/react-query";
+import QuestionLayout from "./question-layout";
 
 export default function LessonScreen() {
-  const { levelId } = useLocalSearchParams<{ levelId: string }>();
-  const { data: lesson } = useLesson(levelId);
+  const { levelId, subjectId } = useLocalSearchParams<{
+    levelId: string;
+    subjectId: string;
+  }>();
+  const lessonNo = Number(levelId);
+  const { data: lesson } = useLessonQuestions(subjectId, lessonNo);
 
   if (!lesson) return <StateView kind="loading" />;
-  return <LessonPlay lesson={lesson} />;
+  return (
+    <LessonPlay lesson={lesson} subjectId={subjectId} lessonNo={lessonNo} />
+  );
 }
 
-function LessonPlay({ lesson }: { lesson: Lesson }) {
+function LessonPlay({
+  lesson,
+  subjectId,
+  lessonNo,
+}: {
+  lesson: { position: number; questions: LessonQuestion[] };
+  subjectId: string;
+  lessonNo: number;
+}) {
+  const qc = useQueryClient();
   const { questions } = lesson;
+  const total = questions.length;
+  const startAt = lesson.position < total ? lesson.position : 0;
+
   const [started, setStarted] = useState(false);
-  const [current, setCurrent] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [current, setCurrent] = useState(startAt);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [checked, setChecked] = useState(false);
+
+  const lastSave = useRef(Date.now()); // for the seconds since the last save
+  const justCompleted = useRef(false);
+  const save = useSaveLessonProgress();
   const { speak, stop } = useSpeech();
 
-  const play = useLessonPlay(lesson);
-
-  const leave = () => {
-    play.abandon();
-    router.back();
-  };
-  // the leave warning only matters once the lesson has started
-  const confirmBack = useBackConfirm(leave, started && !play.finished);
-
   const question = questions[current];
-  const picked = answers[question.id];
-  const isImage = question.category === "image";
+  const isLast = current === total - 1;
 
   useEffect(() => {
     stop();
     if (started) speak(question.prompt);
   }, [current, started]);
 
-  const selectOption = (option: string, index: number) => {
-    if (picked) return; // one answer per question
-    haptics.trigger("selection");
-    speak(option);
-    setAnswers((prev) => ({ ...prev, [question.id]: option }));
-    if (index !== question.correct_index) play.onWrong(question.id); // once, here
-  };
-
-  const onContinue = () => {
+  const begin = () => {
     haptics.trigger("medium");
-    if (!started) {
-      play.begin();
-      setStarted(true);
-    } else if (current < questions.length - 1) {
-      setCurrent((c) => c + 1);
-    } else {
-      play.finish();
-    }
+    lastSave.current = Date.now();
+    setStarted(true);
   };
 
-  // extra padding ?
+  // the answer is registered here: reveal it and save the progress
+  const check = () => {
+    haptics.trigger("medium");
+    const wrong = selected !== question.options[question.correct_index];
+    setChecked(true);
+
+    const now = Date.now();
+    save.mutate(
+      {
+        subjectId,
+        lessonNo,
+        position: current + 1,
+        wrongIds: wrong ? [question.id] : [],
+        seconds: (now - lastSave.current) / 1000,
+      },
+      {
+        onSuccess: (r) => {
+          if (r.justCompleted) justCompleted.current = true;
+        },
+      },
+    );
+    lastSave.current = now;
+  };
+
+  const next = () => {
+    haptics.trigger("medium");
+    if (isLast) {
+      qc.invalidateQueries({ queryKey: lessonListKey(subjectId) });
+      qc.invalidateQueries({ queryKey: subjectsKey });
+      router.replace("/(app)/screens/lesson-result"); // adjust your routes
+      return;
+    }
+    setSelected(null);
+    setChecked(false);
+    setCurrent((c) => c + 1);
+  };
+
+  const leave = () => {
+    qc.invalidateQueries({ queryKey: lessonListKey(subjectId) }); // the cards show the new position
+    qc.invalidateQueries({ queryKey: subjectsKey }); // the completed count on the subject card
+    router.back();
+  };
+
+  // the warning popup, exactly as before: system back button, plus the returned function for the header
+  const confirmBack = useBackConfirm(leave, started);
+
   return (
-    <>
-      <SafeLayout>
-        <ProgressHeader
-          started={started}
-          current={current}
-          total={questions.length}
-          onBack={started && !play.finished ? confirmBack : leave}
-        />
+    <SafeLayout>
+      <ProgressHeader
+        started={started}
+        current={current}
+        total={total}
+        onBack={started ? confirmBack : leave}
+      />
 
-        <Animated.View
-          key={current}
-          style={{ flex: 1 }}
-          entering={FadeInRight.duration(300)}
-          exiting={FadeOutLeft.duration(200)}
-        >
-          {!started ? (
-            <View style={styles.container}>
-              <Text style={styles.startTitle}>
-                Hey there, Good to see you again
-              </Text>
-              <Image
-                source={require("@/assets/gifs/happy.gif")}
-                style={{ height: 150, width: 150 }}
-              />
-            </View>
-          ) : (
-            <View style={styles.content}>
-              <Text style={styles.title}>{question.prompt}</Text>
+      <Animated.View
+        key={current}
+        style={{ flex: 1 }}
+        entering={FadeInRight.duration(300)}
+        exiting={FadeOutLeft.duration(200)}
+      >
+        {!started ? (
+          <View style={styles.container}>
+            <Text style={styles.startTitle}>
+              Hey there, Good to see you again
+            </Text>
+            <Image
+              source={require("@/assets/gifs/happy.gif")}
+              style={{ height: 150, width: 150 }}
+            />
+          </View>
+        ) : (
+          <QuestionLayout
+            question={question}
+            selected={selected}
+            checked={checked}
+            onSelect={(option) => {
+              haptics.trigger("selection");
+              speak(option);
+              setSelected(option);
+            }}
+          />
+        )}
+      </Animated.View>
 
-              <View
-                style={
-                  isImage
-                    ? { flexDirection: "row", flexWrap: "wrap", gap: 10 }
-                    : { gap: 10 }
-                }
-              >
-                {question.options.map((option, i) => {
-                  const props = {
-                    title: option,
-                    answer: i === question.correct_index,
-                    selected: picked === option,
-                    disabled: !!picked && picked !== option,
-                    onPress: () => selectOption(option, i),
-                  };
-                  return isImage ? (
-                    <View key={option} style={{ width: "48%" }}>
-                      <OptionAnswerImage {...props} image={{ uri: option }} />
-                    </View>
-                  ) : (
-                    <OptionAnswer key={option} {...props} />
-                  );
-                })}
-              </View>
-            </View>
-          )}
-        </Animated.View>
-
-        <ButtonPrimaryAnimated
-          title={
-            !started
-              ? "Get Started"
-              : current === questions.length - 1
+      <ButtonPrimaryAnimated
+        title={
+          !started
+            ? "Get Started"
+            : !checked
+              ? "Check"
+              : isLast
                 ? "Finish"
                 : "Continue"
-          }
-          disabled={(started && !picked) || play.finishing}
-          onPress={onContinue}
-        />
-      </SafeLayout>
-    </>
+        }
+        disabled={started && !checked && !selected}
+        onPress={!started ? begin : !checked ? check : next}
+      />
+    </SafeLayout>
   );
 }
 
@@ -152,18 +180,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-  },
-
-  content: {
-    flex: 1,
-    gap: 30,
-    paddingVertical: 15,
-    paddingHorizontal: 5,
-  },
-
-  title: {
-    fontFamily: "QuicksandBold",
-    fontSize: 20,
   },
 
   startTitle: {

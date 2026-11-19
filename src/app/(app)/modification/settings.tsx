@@ -12,7 +12,6 @@ import {
 import SafeLayoutScroll from "@/components/layouts/safe-layout-scroll";
 import LogOutButton from "@/components/ui/buttons/button-logout";
 import HeaderBack from "@/components/ui/header-back";
-import { useColors } from "@/constants/colors";
 import {
   QUIET_END_HOUR,
   QUIET_START_HOUR,
@@ -25,6 +24,7 @@ import {
 } from "@/lib/feedback-settings";
 import { notifications } from "@/lib/notifications";
 import { settingsService } from "@/services/setting-service";
+import { colors } from "@/theme/tokens";
 import { audioService } from "@/utils/audio";
 import { haptics } from "@/utils/haptics";
 
@@ -48,9 +48,6 @@ export default function SettingsScreen() {
 
   // Feedback settings (notifications, reminderHour) — saved to Supabase
   const settings = useFeedbackSettings();
-
-  const colors = useColors();
-  const styles = createStyles(colors);
 
   const handleToggleHaptics = async (value: boolean) => {
     setVibration(value);
@@ -270,9 +267,6 @@ function SettingSwitch({
   value,
   onToggle,
 }: SettingSwitchProps) {
-  const colors = useColors();
-  const styles = createStyles(colors);
-
   return (
     <View style={styles.settingRow}>
       <View style={styles.settingText}>
@@ -300,9 +294,6 @@ type SectionProps = {
 };
 
 function Section({ title, icon, children }: SectionProps) {
-  const colors = useColors();
-  const styles = createStyles(colors);
-
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
@@ -325,9 +316,6 @@ type OptionRowProps = {
 };
 
 function OptionRow({ title, subtitle, value, onPress }: OptionRowProps) {
-  const colors = useColors();
-  const styles = createStyles(colors);
-
   return (
     <TouchableOpacity
       style={styles.settingRow}
@@ -352,125 +340,121 @@ function OptionRow({ title, subtitle, value, onPress }: OptionRowProps) {
 }
 
 function Separator() {
-  const colors = useColors();
-  const styles = createStyles(colors);
-
   return <View style={styles.separator} />;
 }
 
-const createStyles = (colors: ReturnType<typeof useColors>) =>
-  StyleSheet.create({
-    section: {
-      marginBottom: 24,
-    },
-    sectionHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginBottom: 12,
-      gap: 10,
-    },
-    sectionIcon: {
-      width: 36,
-      height: 36,
-      borderRadius: 12,
-      backgroundColor: colors.primary + "18",
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    sectionTitle: {
-      fontSize: 17,
-      fontFamily: "QuicksandBold",
-      color: colors.text,
-    },
-    card: {
-      borderRadius: 14,
-      borderWidth: 2,
-      borderColor: colors.border,
-    },
-    settingRow: {
-      minHeight: 68,
-      paddingHorizontal: 14,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 10,
-    },
-    settingText: {
-      flex: 1,
-      paddingRight: 12,
-    },
-    settingTitle: {
-      fontSize: 15,
-      fontFamily: "QuicksandBold",
-      color: colors.text,
-    },
-    settingSubtitle: {
-      fontSize: 12,
-      fontFamily: "QuicksandSemibold",
-      color: colors.textSecondary,
-      marginTop: 4,
-    },
-    separator: {
-      height: 2,
-      backgroundColor: colors.border,
-    },
-    optionValue: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 7,
-    },
-    optionText: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-    },
-    notice: {
-      fontSize: 12,
-      fontFamily: "QuicksandSemibold",
-      color: colors.error,
-      marginBottom: 16,
-    },
-    chipContainer: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 8,
-      padding: 14,
-    },
-    chip: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 10,
-      borderWidth: 2,
-      borderColor: colors.border,
-      backgroundColor: colors.white,
-    },
-    chipSelected: {
-      borderColor: colors.primary,
-      backgroundColor: colors.primaryBg,
-    },
-    chipText: {
-      fontSize: 13,
-      fontFamily: "QuicksandBold",
-      color: colors.textSecondary,
-    },
-    chipTextSelected: {
-      color: colors.primary,
-    },
-    testButtonWrap: {
-      paddingHorizontal: 14,
-      paddingBottom: 8,
-    },
-    hint: {
-      fontSize: 12,
-      fontFamily: "QuicksandSemibold",
-      color: colors.textSecondary,
-      paddingHorizontal: 14,
-      paddingBottom: 12,
-    },
-    footer: {
-      textAlign: "center",
-      color: colors.textSecondary,
-      fontSize: 12,
-      marginTop: 24,
-    },
-  });
+const styles = StyleSheet.create({
+  section: {
+    marginBottom: 24,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+    gap: 10,
+  },
+  sectionIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: colors.primary + "18",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontFamily: "QuicksandBold",
+    color: colors.text,
+  },
+  card: {
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  settingRow: {
+    minHeight: 68,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 10,
+  },
+  settingText: {
+    flex: 1,
+    paddingRight: 12,
+  },
+  settingTitle: {
+    fontSize: 15,
+    fontFamily: "QuicksandBold",
+    color: colors.text,
+  },
+  settingSubtitle: {
+    fontSize: 12,
+    fontFamily: "QuicksandSemibold",
+    color: colors.textSecondary,
+    marginTop: 4,
+  },
+  separator: {
+    height: 2,
+    backgroundColor: colors.border,
+  },
+  optionValue: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  optionText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.textSecondary,
+  },
+  notice: {
+    fontSize: 12,
+    fontFamily: "QuicksandSemibold",
+    color: colors.error,
+    marginBottom: 16,
+  },
+  chipContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    padding: 14,
+  },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
+  },
+  chipSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryBg,
+  },
+  chipText: {
+    fontSize: 13,
+    fontFamily: "QuicksandBold",
+    color: colors.textSecondary,
+  },
+  chipTextSelected: {
+    color: colors.primary,
+  },
+  testButtonWrap: {
+    paddingHorizontal: 14,
+    paddingBottom: 8,
+  },
+  hint: {
+    fontSize: 12,
+    fontFamily: "QuicksandSemibold",
+    color: colors.textSecondary,
+    paddingHorizontal: 14,
+    paddingBottom: 12,
+  },
+  footer: {
+    textAlign: "center",
+    color: colors.textSecondary,
+    fontSize: 12,
+    marginTop: 24,
+  },
+});

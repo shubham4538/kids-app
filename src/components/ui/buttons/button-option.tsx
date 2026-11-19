@@ -1,37 +1,47 @@
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-} from "react-native";
+import { Image } from "expo-image";
+import { Pressable, StyleSheet, Text, TouchableOpacity } from "react-native";
 
 import {
   ButtonSecondaryImageProps,
   OptionButtonImageProps,
   OptionButtonProps,
 } from "@/lib/types/button";
-import { FontAwesome6 } from "@expo/vector-icons";
+import { colors } from "@/theme/tokens";
 
-export function OptionButtonImage({
-  title,
-  image,
-  selected,
-  onPress,
-}: OptionButtonImageProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.button, selected && styles.selected]}
-    >
-      {image && <Image source={image} style={styles.image} />}
+const LOOK = {
+  default: { bg: colors.background, border: colors.border, text: colors.text },
+  selected: {
+    bg: colors.skyBg,
+    border: colors.skyBorder,
+    text: colors.skyDark,
+  },
+  correct: {
+    bg: colors.successBg,
+    border: colors.successBorder,
+    text: colors.success,
+  },
+  wrong: { bg: colors.errorBg, border: colors.error, text: colors.error },
+};
 
-      <Text style={[styles.title, selected && styles.selectedText]}>
-        {title}
-      </Text>
-    </Pressable>
-  );
-}
+// export function OptionButtonImage({
+//   title,
+//   image,
+//   selected,
+//   onPress,
+// }: OptionButtonImageProps) {
+//   return (
+//     <Pressable
+//       onPress={onPress}
+//       style={[styles.button, selected && styles.selected]}
+//     >
+//       {image && <Image source={image} style={styles.image} />}
+
+//       <Text style={[styles.title, selected && styles.rightText]}>
+//         {title}
+//       </Text>
+//     </Pressable>
+//   );
+// }
 
 export function ButtonSecondaryImage({
   title,
@@ -52,71 +62,47 @@ export function ButtonSecondaryImage({
   );
 }
 
+export function OptionAnswer({
+  title,
+  state,
+  disabled,
+  onPress,
+}: OptionButtonProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={[
+        styles.button,
+        { backgroundColor: LOOK[state!].bg, borderColor: LOOK[state!].border },
+        disabled && { opacity: 0.5 },
+      ]}
+    >
+      <Text style={[styles.title, { color: LOOK[state!].text }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
 export function OptionAnswerImage({
   title,
-  selected,
-  answer,
-  onPress,
+  state,
   disabled,
+  onPress,
   image,
 }: OptionButtonImageProps) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       style={[
         styles.button,
         styles.buttonImage,
-        selected ? (answer ? styles.selected : styles.wrong) : styles.default,
+        { backgroundColor: LOOK[state!].bg, borderColor: LOOK[state!].border },
+        disabled && { opacity: 0.5 },
       ]}
-      disabled={disabled}
     >
-      <FontAwesome6 name={title} size={15} color="red" />
-      <Text
-        style={[
-          styles.title,
-          selected
-            ? answer
-              ? styles.selectedText
-              : styles.wrongText
-            : styles.defaultText,
-          disabled && styles.disabledText,
-        ]}
-      >
-        {title}
-      </Text>
-    </Pressable>
-  );
-}
-
-export function OptionAnswer({
-  title,
-  selected,
-  answer,
-  onPress,
-  disabled,
-}: OptionButtonProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[
-        styles.button,
-        selected ? (answer ? styles.selected : styles.wrong) : styles.default,
-      ]}
-      disabled={disabled}
-    >
-      <Text
-        style={[
-          styles.title,
-          selected
-            ? answer
-              ? styles.selectedText
-              : styles.wrongText
-            : styles.defaultText,
-          disabled && styles.disabledText,
-        ]}
-      >
-        {title}
-      </Text>
+      <Image source={image} style={{ height: 70, width: 55 }} />
+      <Text style={[styles.title, { color: LOOK[state!].text }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -128,11 +114,7 @@ export function OptionSelect({ title, selected, onPress }: OptionButtonProps) {
       style={[styles.button, styles.default, selected && styles.selected]}
     >
       <Text
-        style={[
-          styles.title,
-          styles.defaultText,
-          selected && styles.selectedText,
-        ]}
+        style={[styles.title, styles.defaultText, selected && styles.rightText]}
       >
         {title}
       </Text>
@@ -154,7 +136,7 @@ const styles = StyleSheet.create({
 
   buttonImage: {
     minHeight: 140,
-    padding: 16,
+    padding: 10,
     flexDirection: "column",
     alignItems: "center",
     gap: 14,
@@ -187,7 +169,7 @@ const styles = StyleSheet.create({
   disabledText: {
     color: "#bababa",
   },
-  selectedText: {
+  rightText: {
     color: "#46A302",
   },
   wrongText: {

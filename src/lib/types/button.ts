@@ -1,5 +1,7 @@
 import { ImageSourcePropType } from "react-native";
 
+export type OptionState = "default" | "selected" | "correct" | "wrong";
+
 export type BaseButtonProps = {
   title?: string;
   onPress?: () => void;
@@ -7,8 +9,9 @@ export type BaseButtonProps = {
 };
 
 export type OptionButtonProps = BaseButtonProps & {
-  selected: boolean;
+  selected?: boolean;
   answer?: boolean;
+  state?: OptionState;
 };
 
 export type OptionButtonImageProps = OptionButtonProps & {

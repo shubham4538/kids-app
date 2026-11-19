@@ -1,5 +1,5 @@
-import { useColors } from "@/constants/colors";
 import { BaseButtonProps } from "@/lib/types/button";
+import { colors } from "@/theme/tokens";
 import { router } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 
@@ -8,9 +8,6 @@ export function ButtonPrimarySimple({
   onPress = () => router.push("/(auth)/login"),
   disabled = false,
 }: BaseButtonProps) {
-  const colors = useColors();
-  const styles = createStyles(colors);
-
   return (
     <TouchableOpacity
       activeOpacity={0.8}
@@ -37,9 +34,6 @@ export function ButtonSecondary({
   title = "Already have an Account?",
   onPress,
 }: BaseButtonProps) {
-  const colors = useColors();
-  const styles = createStyles(colors);
-
   return (
     <TouchableOpacity
       activeOpacity={0.6}
@@ -53,23 +47,22 @@ export function ButtonSecondary({
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useColors>) =>
-  StyleSheet.create({
-    buttonText: {
-      fontSize: 16,
-      fontFamily: "QuicksandBold",
-    },
-    container: {
-      width: "100%",
-      borderRadius: 14,
-      height: 48,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    secondary: {
-      height: 52,
-      borderWidth: 2,
-      backgroundColor: colors.secondaryBg,
-      borderColor: colors.secondaryBorder,
-    },
-  });
+const styles = StyleSheet.create({
+  buttonText: {
+    fontSize: 16,
+    fontFamily: "QuicksandBold",
+  },
+  container: {
+    width: "100%",
+    borderRadius: 14,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  secondary: {
+    height: 52,
+    borderWidth: 2,
+    backgroundColor: colors.secondaryBg,
+    borderColor: colors.secondaryBorder,
+  },
+});

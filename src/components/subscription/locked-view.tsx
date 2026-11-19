@@ -2,7 +2,6 @@ import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
-import { ButtonLongSecondary } from "@/components/ui/buttons/button-long";
 import { BLOCK_MESSAGES } from "@/constants/subscriptions";
 import { PlanBlock } from "@/services/subscription.service";
 import {
@@ -14,6 +13,7 @@ import {
   spacing,
 } from "@/theme/tokens";
 import ButtonPrimaryAnimated from "../ui/buttons/ButtonPrimaryAnimated";
+import { ButtonSecondary } from "../ui/buttons/button-main";
 
 const ICON_SIZE = 32;
 
@@ -50,9 +50,9 @@ export default function LockedView({ block, limit, onClose }: LockedViewProps) {
       <View style={styles.actions}>
         <ButtonPrimaryAnimated
           title="See plans"
-          onPress={() => router.push("/plans")}
+          onPress={() => router.push("/modification/plans")}
         />
-        {onClose && <ButtonLongSecondary title="Go back" onPress={onClose} />}
+        {onClose && <ButtonSecondary title="Go back" onPress={onClose} />}
       </View>
     </View>
   );

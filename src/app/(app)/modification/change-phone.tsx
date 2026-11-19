@@ -9,11 +9,9 @@ import {
 } from "react-native";
 
 import HeaderBack from "@/components/ui/header-back";
-import { useColors } from "@/constants/colors";
+import { colors } from "@/theme/tokens";
 
 export default function ChangePhoneScreen() {
-  const colors = useColors();
-  const styles = createStyles(colors);
   const queryClient = useQueryClient();
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -110,64 +108,63 @@ export default function ChangePhoneScreen() {
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useColors>) =>
-  StyleSheet.create({
-    content: {
-      flexGrow: 1,
-      padding: 24,
-      gap: 16,
-    },
-    title: {
-      fontSize: 26,
-      fontFamily: "QuicksandBold",
-      color: colors.text,
-    },
-    subtitle: {
-      fontSize: 15,
-      fontFamily: "QuicksandMedium",
-      color: colors.textSecondary,
-      lineHeight: 22,
-      marginBottom: 8,
-    },
-    input: {
-      height: 56,
-      borderWidth: 2,
-      borderColor: colors.border,
-      borderRadius: 14,
-      paddingHorizontal: 16,
-      fontSize: 18,
-      fontFamily: "QuicksandSemibold",
-      color: colors.text,
-      backgroundColor: colors.surface,
-    },
-    error: {
-      fontSize: 14,
-      fontFamily: "QuicksandMedium",
-      color: "#E5484D",
-      textAlign: "center",
-    },
-    button: {
-      height: 54,
-      borderRadius: 14,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.primary,
-      marginTop: 8,
-    },
-    buttonText: {
-      fontSize: 16,
-      fontFamily: "QuicksandBold",
-      color: "#fff",
-    },
-    footer: {
-      fontSize: 14,
-      fontFamily: "QuicksandMedium",
-      color: colors.textSecondary,
-      textAlign: "center",
-      marginTop: 8,
-    },
-    link: {
-      fontFamily: "QuicksandBold",
-      color: colors.primary,
-    },
-  });
+const styles = StyleSheet.create({
+  content: {
+    flexGrow: 1,
+    padding: 24,
+    gap: 16,
+  },
+  title: {
+    fontSize: 26,
+    fontFamily: "QuicksandBold",
+    color: colors.text,
+  },
+  subtitle: {
+    fontSize: 15,
+    fontFamily: "QuicksandMedium",
+    color: colors.textSecondary,
+    lineHeight: 22,
+    marginBottom: 8,
+  },
+  input: {
+    height: 56,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    fontSize: 18,
+    fontFamily: "QuicksandSemibold",
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
+  error: {
+    fontSize: 14,
+    fontFamily: "QuicksandMedium",
+    color: "#E5484D",
+    textAlign: "center",
+  },
+  button: {
+    height: 54,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+    marginTop: 8,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontFamily: "QuicksandBold",
+    color: "#fff",
+  },
+  footer: {
+    fontSize: 14,
+    fontFamily: "QuicksandMedium",
+    color: colors.textSecondary,
+    textAlign: "center",
+    marginTop: 8,
+  },
+  link: {
+    fontFamily: "QuicksandBold",
+    color: colors.primary,
+  },
+});

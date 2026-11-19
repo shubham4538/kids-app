@@ -109,27 +109,101 @@ const palette = {
 export const colors = {
   ...palette,
 
+  // Primary & Secondary
+  primary: "#F8A117",
+  primaryBg: "#ffe0af",
+  primaryBorder: "#ffb640",
+  primaryDark: "#db8700",
+
+  secondary: "#4D1919",
+  secondaryBg: "#ffe7e7",
+  secondaryBorder: "#792d2d",
+  secondaryDark: "#3c1111",
+
+  // Accents: base, bg (light tint), border (mid), dark (pressed edge)
+  pink: "#FF5C8A",
+  pinkBg: "#FFE4EC",
+  pinkBorder: "#FF9DB9",
+  pinkDark: "#D93A68",
+
+  tangerine: "#FF6B35",
+  tangerineBg: "#FFE6DB",
+  tangerineBorder: "#FFA27F",
+  tangerineDark: "#D94E1C",
+
+  yellow: "#FFDA45",
+  yellowBg: "#FFF6CC",
+  yellowBorder: "#FFE680",
+  yellowDark: "#D9B21E",
+
+  lime: "#B5E550",
+  limeBg: "#F0FAD8",
+  limeBorder: "#D3F08F",
+  limeDark: "#8FBF2E",
+
+  turquoise: "#35C9C3",
+  turquoiseBg: "#D9F6F5",
+  turquoiseBorder: "#85E0DC",
+  turquoiseDark: "#1FA39D",
+
+  sky: "#38BDF8",
+  skyBg: "#E0F5FF",
+  skyBorder: "#3bc0fd",
+  skyDark: "#0EA5E9",
+
+  lavender: "#A879FF",
+  lavenderBg: "#EFE5FF",
+  lavenderBorder: "#C9A9FF",
+  lavenderDark: "#8B5CF6",
+
+  // Backgrounds
+  background: "#FFFFFF",
+  surface: "#FAFAFA",
+  surfaceAlt: "#F3F3F3", // cards on top of surface
+  backgroundWarm: "#FFF8EC", // soft primary-tinted screens
+  overlay: "rgba(0,0,0,0.4)", // modal backdrops
+
+  // Text
+  text: "#4D1919",
+  textSecondary: "#777777",
+  textMuted: "#9A9A9A",
+  textDisabled: "#BDBDBD",
+  textLight: "#FFFFFF",
+  textWhiteDark: "#dedede",
+  textDark: "#000000",
+
+  // Borders
+  border: "#EAEAEA",
+  borderLight: "#F2F2F2",
+  borderStrong: "#D4D4D4",
+
+  // Disabled (buttons, locked nodes)
+  disabled: "#E7E7E7",
+  disabledDark: "#CFCFCF",
+
+  // Status
+  success: "#58bd0a",
+  successBg: "#E9FAD9",
+  successBorder: "#58CC02",
+
+  error: "#ff5353",
+  errorBg: "#ffecec",
+  errorBorder: "#ff9696",
+
+  // Base
+  white: "#FFFFFF",
+  black: "#000000",
+
   // Semantic roles
-  background: palette.white,
-  surface: palette.white,
   surfaceMuted: palette.paper,
-  text: palette.ink900,
   textBrand: palette.maroon,
-  textMuted: palette.ink500,
   textSubtle: palette.ink400,
   textOnColor: palette.white,
-  overlay: "rgba(0, 0, 0, 0.4)", // dimmed backdrop behind pop-ups
-  border: palette.gray100,
-  borderStrong: palette.gray200,
-  disabled: palette.gray200,
   disabledBorder: palette.gray300,
 
-  primary: palette.orange,
-  primaryDark: palette.orangeDark,
   accent: palette.purple,
   accentDark: palette.purpleDark,
   accentSoft: palette.purpleSoft,
-  success: palette.green,
   successDark: palette.greenDark,
   successSoft: palette.greenSoft,
   danger: palette.red,
@@ -142,31 +216,6 @@ export const colors = {
   stars: palette.gold,
   xp: palette.purple,
 } as const;
-
-// Badge tiers (badges.tier) and leaderboard podium places
-export const tierColors = {
-  bronze: { main: palette.bronze, soft: palette.bronzeSoft },
-  silver: { main: palette.silver, soft: palette.gray75 },
-  gold: { main: palette.gold, soft: palette.goldMist },
-  platinum: { main: palette.violet, soft: palette.purpleSoft },
-} as const;
-
-// Subject colour pairs, referenced by `subjects.color_key` in the database
-export const subjectColors = {
-  math: { main: palette.blue, soft: palette.blueSoft },
-  english: { main: palette.purple, soft: palette.purpleSoft },
-  evs: { main: palette.lime, soft: palette.limeSoft },
-  science: { main: palette.teal, soft: palette.tealSoft },
-  gk: { main: palette.amber, soft: palette.amberSoft },
-} as const;
-
-export type SubjectColorKey = keyof typeof subjectColors;
-
-export const subjectColor = (key: string) =>
-  subjectColors[key as SubjectColorKey] ?? {
-    main: palette.purple,
-    soft: palette.purpleSoft,
-  };
 
 export const fonts = {
   light: "QuicksandLight",
@@ -232,26 +281,14 @@ export const sizes = {
   tabBar: 80,
 } as const;
 
-export const shadows = {
-  card: {
-    shadowColor: palette.black,
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-} as const;
-
 export const theme = {
   colors,
-  subjectColors,
   fonts,
   fontSizes,
   spacing,
   radii,
   borders,
   sizes,
-  shadows,
 };
 
 export type Theme = typeof theme;

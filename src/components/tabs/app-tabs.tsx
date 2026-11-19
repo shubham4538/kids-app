@@ -1,7 +1,6 @@
+import { colors } from "@/theme/tokens";
 import { Tabs } from "expo-router";
 import { Image, Pressable, StyleSheet, View } from "react-native";
-
-import { useColors } from "@/constants/colors";
 
 const TAB_ICON_SIZE = 30;
 
@@ -22,7 +21,6 @@ const tabs = [
 ] as const;
 
 export default function AppTabs() {
-  const colors = useColors();
   return (
     <Tabs
       screenOptions={{

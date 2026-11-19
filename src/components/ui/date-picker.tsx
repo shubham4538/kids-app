@@ -2,7 +2,7 @@ import RNDateTimePicker from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { useColors } from "@/constants/colors";
+import { colors } from "@/theme/tokens";
 
 export default function DatePicker({
   value,
@@ -13,9 +13,6 @@ export default function DatePicker({
 }) {
   const [showDate, setShowDate] = useState(false);
   const [date, setDate] = useState<Date | null>(null);
-
-  const colors = useColors();
-  const styles = createStyles(colors);
 
   return (
     <View>
@@ -46,21 +43,20 @@ export default function DatePicker({
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useColors>) =>
-  StyleSheet.create({
-    select: {
-      height: 54,
-      borderRadius: 11,
-      paddingHorizontal: 14,
-      justifyContent: "center",
-      borderWidth: 2,
-      borderColor: colors.border,
-      backgroundColor: colors.surface,
-    },
+const styles = StyleSheet.create({
+  select: {
+    height: 54,
+    borderRadius: 11,
+    paddingHorizontal: 14,
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
 
-    selectText: {
-      fontSize: 14,
-      color: colors.text,
-      fontFamily: "QuicksandSemibold",
-    },
-  });
+  selectText: {
+    fontSize: 14,
+    color: colors.text,
+    fontFamily: "QuicksandSemibold",
+  },
+});

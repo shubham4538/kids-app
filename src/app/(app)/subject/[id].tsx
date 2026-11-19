@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import {
   ActiveSectionCard,
@@ -17,7 +17,7 @@ export default function SubjectScreen() {
   const { data: lessons } = useLessonList(subject?.id);
 
   if (isLoading || !lessons) return <StateView kind="loading" />;
-  console.log(lessons);
+  console.log(lessons, "=======");
 
   return (
     <>
@@ -26,7 +26,30 @@ export default function SubjectScreen() {
         <SafeLayoutScroll padding={40}>
           {lessons?.map((l) =>
             // components changes required
-            l.completed ? <CompletedSectionCard /> : <ActiveSectionCard />,
+            l.completed ? (
+              <CompletedSectionCard
+                key={l.lessonNo}
+                onPressReview={() =>
+                  router.push({
+                    pathname: "/lesson/[levelId]",
+                    params: { levelId: l.lessonNo, subjectId: subject?.id },
+                  })
+                }
+              />
+            ) : (
+              <ActiveSectionCard
+                key={l.lessonNo}
+                currentProgress={l.position}
+                totalProgress={l.total}
+                title={`Lesson ${l.lessonNo}`}
+                onPressContinue={() =>
+                  router.push({
+                    pathname: "/lesson/[levelId]",
+                    params: { levelId: l.lessonNo, subjectId: subject?.id },
+                  })
+                }
+              />
+            ),
           )}
         </SafeLayoutScroll>
       ) : (

@@ -6,7 +6,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { useColors } from "@/constants/colors";
+import { colors } from "@/theme/tokens";
 
 interface ButtonProps {
   title?: string | number;
@@ -27,7 +27,6 @@ export default function ButtonPrimaryAnimated({
   fontSize = 16,
   jsx,
 }: ButtonProps) {
-  const colors = useColors();
   const press = useSharedValue(0);
 
   const face = useAnimatedStyle(() => ({

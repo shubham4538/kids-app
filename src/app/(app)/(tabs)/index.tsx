@@ -29,6 +29,8 @@ export default function HomeScreen() {
   const home = useHomeData();
   const [refreshing, setRefreshing] = useState(false);
 
+  console.log(home.subjects);
+
   const refresh = async () => {
     setRefreshing(true);
     await Promise.all([home.refetch()]);

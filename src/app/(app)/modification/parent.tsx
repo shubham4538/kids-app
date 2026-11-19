@@ -14,10 +14,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import StateView from "@/components/layouts/state-view";
 import ProgressBar from "@/components/lesson/progress-bar";
 import ParentGate from "@/components/subscription/parent-gate";
-import { ButtonLongSecondary } from "@/components/ui/buttons/button-long";
+import { ButtonSecondary } from "@/components/ui/buttons/button-main";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
 import HeaderBack from "@/components/ui/header-back";
-import { useEntitlements } from "@/hooks/use-entitlements";
 import {
   useCancelDeletion,
   useDeletionGraceDays,
@@ -34,7 +33,6 @@ import {
   fontSizes,
   radii,
   spacing,
-  subjectColor,
 } from "@/theme/tokens";
 
 const ICON_SIZE = 16;
@@ -51,7 +49,6 @@ const percent = (correct: number, answered: number) =>
 export default function ParentScreen() {
   const [unlocked, setUnlocked] = useState(false);
   const report = useParentReport(unlocked);
-  const { plan } = useEntitlements();
   const { data: profile } = useProfile();
   const graceDays = useDeletionGraceDays().data;
   const remove = useRequestDeletion();
@@ -173,7 +170,7 @@ export default function ParentScreen() {
               <ProgressBar
                 current={s.levels_done}
                 total={s.levels_total}
-                progressColor={subjectColor(s.id).main}
+                progressColor={colors.primary}
               />
               <Text style={styles.muted}>
                 {s.levels_done} of {s.levels_total} levels · {s.stars} ⭐
@@ -226,12 +223,6 @@ export default function ParentScreen() {
           title="Reminders"
           subtitle="Daily practice, streak and quiet hours"
           onPress={() => router.push("/modification/settings")}
-        />
-        <LinkRow
-          icon="crown"
-          title="Plan"
-          subtitle={plan?.name ?? "…"}
-          onPress={() => router.push("/modification/plans")}
         />
 
         <Text style={styles.section}>Account</Text>
@@ -305,7 +296,7 @@ export default function ParentScreen() {
               onPress={() => remove.mutate()}
               // style={styles.dangerButton}
             />
-            <ButtonLongSecondary
+            <ButtonSecondary
               title="Keep my account"
               onPress={() => setConfirmDelete(false)}
             />
