@@ -155,17 +155,6 @@ export default function ProfileScreen() {
           style={styles.settingsButton}
           onPress={() => {
             feedback.tap();
-            router.push("/modification/plans");
-          }}
-        >
-          <FontAwesome6 name="crown" size={16} color={colors.lavender} />
-          <Text style={styles.settingsText}>My plan</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.settingsButton}
-          onPress={() => {
-            feedback.tap();
             router.push("/modification/parent");
           }}
         >

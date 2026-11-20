@@ -5,6 +5,7 @@ export type LessonCard = {
   total: number;
   position: number;
   completed: boolean;
+  timeSpent: number;
   current: boolean;
 };
 
@@ -16,6 +17,7 @@ export type LessonQuestion = {
   options: string[];
   correct_index: number;
   explanation: string | null;
+  is_image: boolean;
 };
 
 export type LessonData = {

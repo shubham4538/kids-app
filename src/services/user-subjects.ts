@@ -1,13 +1,13 @@
 import { supabase } from "@/lib/supabase";
 
-import { Subject } from "@/lib/types/subject";
-
-export type LessonItem = {
+export type Subject = {
   id: string;
-  lessonNo: number;
-  kind: "regular" | "revision";
-  status: "completed" | "unlocked" | "locked";
-  xp: number;
+  name: string;
+  slug: string;
+  totalLessons: number;
+  completedLessons: number;
+  currentLessonNo: number;
+  timeSpentSeconds: number;
 };
 
 export async function fetchSubjects(): Promise<Subject[]> {

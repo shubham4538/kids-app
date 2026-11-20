@@ -2,15 +2,16 @@ import { router } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { feedback } from "@/lib/feedback";
-import { Subject } from "@/lib/types/subject";
+import { Subject } from "@/services/user-subjects";
 import ActiveSubjectCard from "../home/subject-card-lg";
 
 export default function SubjectsLayout({ subjects }: { subjects: Subject[] }) {
-  console.log(subjects);
   const openSubject = (id: string) => {
     feedback.tap();
     router.push({ pathname: "/subject/[id]", params: { id } });
   };
+
+  console.log(subjects);
 
   return (
     <ScrollView>

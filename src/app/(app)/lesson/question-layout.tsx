@@ -2,11 +2,11 @@ import {
   OptionAnswer,
   OptionAnswerImage,
 } from "@/components/ui/buttons/button-option";
+import { imageUrl } from "@/lib/functions/question-image";
 import { OptionState } from "@/lib/types/button";
 import { LessonQuestion } from "@/services/user-lessons";
+import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
-
-const IMAGE_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/public/images/half`;
 
 type Props = {
   question: LessonQuestion;
@@ -21,7 +21,8 @@ export default function QuestionLayout({
   checked,
   onSelect,
 }: Props) {
-  const isImage = question.category !== "image";
+  const isImage = question.is_image;
+  const answerName = question.options[question.correct_index];
 
   const stateOf = (option: string, i: number): OptionState => {
     if (!checked) return option === selected ? "selected" : "default"; // blue, nothing revealed
@@ -33,6 +34,13 @@ export default function QuestionLayout({
   return (
     <View style={styles.content}>
       <Text style={styles.title}>{question.prompt}</Text>
+      {isImage && (
+        <Image
+          source={{ uri: imageUrl(question.category, answerName, "question") }}
+          style={styles.questionImage}
+          contentFit="contain"
+        />
+      )}
 
       <View style={isImage ? styles.grid : styles.list}>
         {question.options.map((option, i) => {
@@ -48,9 +56,7 @@ export default function QuestionLayout({
             <View key={option} style={styles.tile}>
               <OptionAnswerImage
                 {...props}
-                image={{
-                  uri: `${IMAGE_BASE}/${option.toLowerCase()}_right.png`,
-                }}
+                image={{ uri: imageUrl(question.category, option, "option") }}
               />
             </View>
           ) : (
@@ -73,6 +79,7 @@ const styles = StyleSheet.create({
     fontFamily: "QuicksandBold",
     fontSize: 20,
   },
+  questionImage: { width: "100%", height: 160 },
   list: { gap: 10 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   tile: { width: "48%" },

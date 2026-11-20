@@ -14,7 +14,6 @@ import Animated, {
 import SafeLayout from "@/components/layouts/safe-layout";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
 import { useUpdateUser } from "@/hooks/use-user";
-import { calculateGrade } from "@/lib/calculate-grade";
 import { clearSetupData, getSetupData } from "@/lib/setup-storage";
 import { colors } from "@/theme/tokens";
 
@@ -34,7 +33,8 @@ export default function AnimationScreen() {
     update.mutate(
       {
         ...details,
-        grade: calculateGrade(answers),
+        // update for grade using answers
+        grade: "1",
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       },
       { onSuccess: () => setSaved(true) },

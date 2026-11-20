@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { Subject } from "@/lib/types/subject";
+import { Subject } from "@/services/user-subjects";
 import { colors } from "@/theme/tokens";
 import { QuestProgressBar } from "./progress-bar";
 
@@ -35,8 +35,15 @@ export default function ActiveSubjectCard({
           </View>
         </View>
 
+        <View>
+          <Text>Time Spent {subject.timeSpentSeconds}</Text>
+        </View>
+
         {/* Progress Bar */}
-        <QuestProgressBar progress={3} target={4}></QuestProgressBar>
+        <QuestProgressBar
+          progress={subject.completedLessons}
+          target={subject.totalLessons}
+        ></QuestProgressBar>
       </TouchableOpacity>
     </View>
   );
@@ -56,7 +63,7 @@ const styles = StyleSheet.create({
     gap: 16,
     borderRadius: 18,
     padding: 18,
-    elevation: 11,
+    // elevation: 11,
     backgroundColor: colors.primary,
     shadowColor: colors.lavenderDark,
   },

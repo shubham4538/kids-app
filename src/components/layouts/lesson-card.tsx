@@ -1,3 +1,4 @@
+import { fonts } from "@/theme/tokens";
 import React from "react";
 import {
   Image,
@@ -57,7 +58,7 @@ export interface ActiveSectionCardProps {
   totalProgress?: number;
   buttonLabel?: string;
   speechText?: string;
-  /** Optional mascot image; when omitted, the left content fills the card via flex: 1 */
+  timeSpent: number;
   mascotSource?: ImageSourcePropType;
   onPressContinue?: () => void;
   style?: ViewStyle;
@@ -70,6 +71,7 @@ export const ActiveSectionCard: React.FC<ActiveSectionCardProps> = ({
   buttonLabel = "CONTINUE",
   speechText = "한국어를 배우기 시작해요.",
   mascotSource,
+  timeSpent,
   onPressContinue,
   style,
 }) => {
@@ -83,6 +85,8 @@ export const ActiveSectionCard: React.FC<ActiveSectionCardProps> = ({
       <View style={styles.activeLeftContent}>
         <View>
           <Text style={styles.sectionTitle}>{title}</Text>
+
+          <Text>Time Spent {timeSpent}</Text>
 
           {/* Progress Bar + Trophy Cap Row */}
           <View style={styles.progressRow}>
@@ -133,27 +137,27 @@ export const ActiveSectionCard: React.FC<ActiveSectionCardProps> = ({
   );
 };
 
-export default function SectionCardsScreen() {
-  return (
-    <View style={styles.container}>
-      <CompletedSectionCard
-        title="Section 1"
-        statusLabel="COMPLETED!"
-        buttonLabel="REVIEW"
-        onPressReview={() => {}}
-      />
+// export default function SectionCardsScreen() {
+//   return (
+//     <View style={styles.container}>
+//       <CompletedSectionCard
+//         title="Section 1"
+//         statusLabel="COMPLETED!"
+//         buttonLabel="REVIEW"
+//         onPressReview={() => {}}
+//       />
 
-      <ActiveSectionCard
-        title="Section 2"
-        currentProgress={0}
-        totalProgress={30}
-        buttonLabel="CONTINUE"
-        speechText="한국어를 배우기 시작해요."
-        onPressContinue={() => {}}
-      />
-    </View>
-  );
-}
+//       <ActiveSectionCard
+//         title="Section 2"
+//         currentProgress={0}
+//         totalProgress={30}
+//         buttonLabel="CONTINUE"
+//         speechText="한국어를 배우기 시작해요."
+//         onPressContinue={() => {}}
+//       />
+//     </View>
+//   );
+// }
 
 const styles = StyleSheet.create({
   container: {
@@ -192,7 +196,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 22,
-    fontWeight: "800",
+    fontFamily: fonts.bold,
     color: "#3C3C3C",
     letterSpacing: -0.3,
   },
@@ -217,7 +221,7 @@ const styles = StyleSheet.create({
   },
   completedStatusText: {
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: fonts.bold,
     color: "#58CC02",
     letterSpacing: 0.6,
   },
@@ -234,7 +238,7 @@ const styles = StyleSheet.create({
   },
   reviewButtonText: {
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: fonts.bold,
     color: "#1CB0F6",
     letterSpacing: 0.8,
   },
@@ -288,7 +292,7 @@ const styles = StyleSheet.create({
   progressCounterText: {
     textAlign: "center",
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: fonts.semibold,
     color: "#AFAFAF",
   },
   trophyWrapper: {
@@ -318,7 +322,7 @@ const styles = StyleSheet.create({
   },
   continueButtonText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: fonts.bold,
     color: "#FFFFFF",
     letterSpacing: 0.8,
   },
