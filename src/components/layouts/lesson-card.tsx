@@ -58,7 +58,7 @@ export interface ActiveSectionCardProps {
   totalProgress?: number;
   buttonLabel?: string;
   speechText?: string;
-  timeSpent: number;
+  timeSpent: string;
   mascotSource?: ImageSourcePropType;
   onPressContinue?: () => void;
   style?: ViewStyle;

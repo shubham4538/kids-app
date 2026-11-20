@@ -5,6 +5,7 @@ export type ThemeType = "light" | "dark" | "system";
 export interface AppSettings {
   hapticsEnabled: boolean;
   soundEnabled: boolean;
+  speechEnabled: boolean;
   vibrationEnabled: boolean;
   notificationsEnabled: boolean;
   theme: ThemeType;
@@ -13,6 +14,7 @@ export interface AppSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   hapticsEnabled: true,
   soundEnabled: true,
+  speechEnabled: true,
   vibrationEnabled: true,
   notificationsEnabled: true,
   theme: "system",

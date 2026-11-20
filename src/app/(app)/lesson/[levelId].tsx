@@ -17,7 +17,7 @@ import { subjectsKey } from "@/hooks/use-subjects";
 import { feedback } from "@/lib/feedback";
 import { preloadQuestion } from "@/lib/functions/question-image";
 import { useBackConfirm } from "@/lib/navigate-back";
-import { useSpeech } from "@/lib/text-speech";
+import { useSpeech } from "@/lib/speech";
 import { LessonQuestion } from "@/services/user-lessons";
 import { useQueryClient } from "@tanstack/react-query";
 import QuestionLayout from "./question-layout";
@@ -79,9 +79,12 @@ function LessonPlay({
   };
 
   const check = () => {
-    feedback.tap();
     const wrong = selected !== question.options[question.correct_index];
-    if (wrong) feedback.error();
+    if (wrong) {
+      feedback.wrong();
+    } else {
+      feedback.correct();
+    }
     setChecked(true);
 
     const now = Date.now();
@@ -103,7 +106,6 @@ function LessonPlay({
   };
 
   const next = () => {
-    feedback.tap();
     if (isLast) {
       qc.invalidateQueries({ queryKey: lessonListKey(subjectId) });
       qc.invalidateQueries({ queryKey: subjectsKey });

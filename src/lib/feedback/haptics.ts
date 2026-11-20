@@ -65,12 +65,6 @@ const triggerFallbackVibration = (type: HapticType) => {
 };
 
 export const haptics = {
-  // Expose getter/setter for convenience if needed in settings UI
-  // getEnabled: (): boolean => settingsService.get("hapticsEnabled"),
-  // setEnabled: async (enabled: boolean): Promise<void> => {
-  //   await settingsService.set("hapticsEnabled", enabled);
-  // },
-
   trigger: (type: HapticType = "medium") => {
     // Check global toggle from settings service
     if (!settingsService.get("hapticsEnabled")) return;

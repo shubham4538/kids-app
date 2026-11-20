@@ -1,16 +1,10 @@
-// lib/feedback.ts
 import { VOICE_LINES } from "@/constants/feedback";
 import { audioService } from "@/lib/feedback/audio";
 import { haptics } from "@/lib/feedback/haptics";
-import * as Speech from "expo-speech";
+import { speak } from "../speech/speech";
 
 const pick = (lines: string[]) =>
   lines[Math.floor(Math.random() * lines.length)];
-
-const speak = (text: string) => {
-  Speech.stop();
-  Speech.speak(text, { language: "en-IN", rate: 0.95, pitch: 1.1 });
-};
 
 export const feedback = {
   tap: () => {
@@ -18,18 +12,18 @@ export const feedback = {
     haptics.trigger("light");
   },
   select: () => {
-    audioService.play("click");
+    // audioService.play("click");
     haptics.trigger("light");
   },
   next: () => audioService.play("click"),
 
   correct: (line?: string) => {
-    audioService.play("click");
+    audioService.play("correct");
     haptics.trigger("success");
     speak(line ?? pick(VOICE_LINES.correct));
   },
   wrong: (line?: string) => {
-    audioService.play("click");
+    audioService.play("wrong");
     haptics.trigger("error");
     speak(line ?? pick(VOICE_LINES.wrong));
   },

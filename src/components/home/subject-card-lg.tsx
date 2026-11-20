@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+import { formatTime } from "@/lib/functions/time-left";
 import { Subject } from "@/services/user-subjects";
 import { colors } from "@/theme/tokens";
 import { QuestProgressBar } from "./progress-bar";
@@ -36,7 +37,7 @@ export default function ActiveSubjectCard({
         </View>
 
         <View>
-          <Text>Time Spent {subject.timeSpentSeconds}</Text>
+          <Text>Time Spent {formatTime(subject.timeSpentSeconds)}</Text>
         </View>
 
         {/* Progress Bar */}

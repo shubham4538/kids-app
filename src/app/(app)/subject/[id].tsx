@@ -9,6 +9,7 @@ import StateView from "@/components/layouts/state-view";
 import HeaderBack from "@/components/ui/header-back";
 import { useLessonList } from "@/hooks/use-lesson";
 import { useSubjects } from "@/hooks/use-subjects";
+import { formatTime } from "@/lib/functions/time-left";
 import { View } from "react-native";
 
 export default function SubjectScreen() {
@@ -30,6 +31,7 @@ export default function SubjectScreen() {
               l.completed ? (
                 <CompletedSectionCard
                   key={l.lessonNo}
+                  title={`Lesson ${l.lessonNo}`}
                   onPressReview={() =>
                     router.push({
                       pathname: "/lesson/[levelId]",
@@ -42,7 +44,7 @@ export default function SubjectScreen() {
                   key={l.lessonNo}
                   currentProgress={l.position}
                   totalProgress={l.total}
-                  timeSpent={l.timeSpent}
+                  timeSpent={formatTime(l.timeSpent)}
                   title={`Lesson ${l.lessonNo}`}
                   onPressContinue={() =>
                     router.push({

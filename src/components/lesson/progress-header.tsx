@@ -1,7 +1,11 @@
 import { FontAwesome6 } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { useSpeech } from "@/lib/speech";
+import { settingsService } from "@/services/setting-service";
+import { colors } from "@/theme/tokens";
 import { router } from "expo-router";
+import { useState } from "react";
 import ProgressBar from "./progress-bar";
 
 type SetupHeaderProps = {
@@ -9,7 +13,6 @@ type SetupHeaderProps = {
   current: number;
   total: number;
   onBack?: () => void;
-  hearts?: number;
 };
 
 export default function ProgressHeader({
@@ -17,8 +20,17 @@ export default function ProgressHeader({
   current,
   total,
   onBack = router.back,
-  hearts,
 }: SetupHeaderProps) {
+  const [voiceOn, setVoiceOn] = useState(settingsService.get("speechEnabled"));
+  const { stop } = useSpeech();
+
+  const toggleVoice = async () => {
+    const next = !voiceOn;
+    setVoiceOn(next);
+    await settingsService.set("speechEnabled", next);
+    if (!next) stop();
+  };
+
   return (
     <View style={styles.header}>
       <Pressable style={styles.backButton} onPress={onBack}>
@@ -35,10 +47,13 @@ export default function ProgressHeader({
           />
         )}
       </View>
-      {/* <Pressable style={styles.backButton}>
-        <FontAwesome6 name="heart" size={25} color="#242424" />
-        <Text>{hearts ?? 0}</Text>
-      </Pressable> */}
+      <Pressable style={styles.backButton} onPress={toggleVoice}>
+        {voiceOn ? (
+          <FontAwesome6 name="volume-high" size={22} color={colors.sky} />
+        ) : (
+          <FontAwesome6 name="volume-xmark" size={22} color={colors.border} />
+        )}
+      </Pressable>
     </View>
   );
 }

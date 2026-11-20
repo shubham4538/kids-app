@@ -5,13 +5,25 @@ import { feedback } from "@/lib/feedback";
 import { Subject } from "@/services/user-subjects";
 import ActiveSubjectCard from "../home/subject-card-lg";
 
-export default function SubjectsLayout({ subjects }: { subjects: Subject[] }) {
-  const openSubject = (id: string) => {
-    feedback.tap();
-    router.push({ pathname: "/subject/[id]", params: { id } });
-  };
+type SubjectCard = {
+  id: string;
+  completedLessons: number;
+  currentLessonNo: number;
+};
 
-  console.log(subjects);
+export default function SubjectsLayout({ subjects }: { subjects: Subject[] }) {
+  // console.log(subjects);
+  const openSubject = (s: SubjectCard) => {
+    feedback.tap();
+    if (s.completedLessons === 0) {
+      router.push({
+        pathname: "/lesson/[levelId]",
+        params: { levelId: 1, subjectId: s.id },
+      });
+    } else {
+      router.push({ pathname: "/subject/[id]", params: { id: s.id } });
+    }
+  };
 
   return (
     <ScrollView>
@@ -21,7 +33,13 @@ export default function SubjectsLayout({ subjects }: { subjects: Subject[] }) {
           <ActiveSubjectCard
             key={item.id}
             subject={item}
-            onPress={() => openSubject(item.id)}
+            onPress={() =>
+              openSubject({
+                id: item.id,
+                completedLessons: item.completedLessons,
+                currentLessonNo: item.currentLessonNo,
+              })
+            }
           />
         ))}
       </View>

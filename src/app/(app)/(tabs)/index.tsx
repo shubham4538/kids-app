@@ -15,7 +15,6 @@ import SubjectsLayout from "@/components/layouts/subjects-layout";
 import { useHomeData } from "@/hooks/use-learning";
 import { feedback } from "@/lib/feedback";
 import { greetingFor } from "@/lib/functions/time-left";
-import { settingsService } from "@/services/setting-service";
 import {
   borders,
   colors,
@@ -35,8 +34,6 @@ export default function HomeScreen() {
     await Promise.all([home.refetch()]);
     setRefreshing(false);
   };
-
-  console.log("fb settings", settingsService.getAll());
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -74,10 +71,10 @@ export default function HomeScreen() {
         </View>
 
         {/* Text Lesson Result */}
-        <Pressable onPress={() => feedback.wrong()}>
-          {/* <Pressable onPress={() => router.push("/screens/lesson-result")}> */}
+        {/* <Pressable onPress={() => feedback.wrong()}>
+          <Pressable onPress={() => router.push("/screens/lesson-result")}>
           <Text>Result</Text>
-        </Pressable>
+        </Pressable> */}
 
         {home.subjects && <SubjectsLayout subjects={home.subjects} />}
       </ScrollView>

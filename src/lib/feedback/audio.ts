@@ -2,13 +2,15 @@ import { AudioPlayer, createAudioPlayer } from "expo-audio";
 
 import { settingsService } from "@/services/setting-service";
 
-export type AudioType = "click" | "next" | "whoosh";
+export type AudioType = "click" | "next" | "whoosh" | "correct" | "wrong";
 
 // Map sound names to their local asset files using require()
 const SOUND_MAP: Record<AudioType, number> = {
   click: require("@/assets/sounds/click.mp3"),
   next: require("@/assets/sounds/click.mp3"),
   whoosh: require("@/assets/sounds/click.mp3"),
+  correct: require("@/assets/sounds/correct.wav"),
+  wrong: require("@/assets/sounds/wrong.wav"),
 };
 
 export const audioService = {
