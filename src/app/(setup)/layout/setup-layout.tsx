@@ -9,8 +9,8 @@ import {
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
 import DatePicker from "@/components/ui/date-picker";
 import InputText from "@/components/ui/input-text";
+import { haptics } from "@/lib/feedback/haptics";
 import { useBackConfirm } from "@/lib/navigate-back";
-import { haptics } from "@/utils/haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Animated, {
   FadeInLeft,

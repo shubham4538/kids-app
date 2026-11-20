@@ -1,3 +1,4 @@
+import type { Session, User } from "@supabase/supabase-js";
 import {
   createContext,
   ReactNode,
@@ -6,11 +7,8 @@ import {
   useState,
 } from "react";
 
-import { supabase } from "@/lib/supabase";
-import type { Session, User } from "@supabase/supabase-js";
-
-import { setFeedbackUser } from "@/lib/feedback-settings";
 import { notifications } from "@/lib/notifications";
+import { supabase } from "@/lib/supabase";
 
 type AuthContextType = {
   user: User | null;
@@ -54,7 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // signing out clears reminders and feedback settings automatically.
   useEffect(() => {
     const userId = user?.id ?? null;
-    setFeedbackUser(userId);
     notifications.setUser(userId);
   }, [user]);
 

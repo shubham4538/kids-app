@@ -1,53 +1,27 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
 
 import SafeLayoutScroll from "@/components/layouts/safe-layout-scroll";
 import LogOutButton from "@/components/ui/buttons/button-logout";
 import HeaderBack from "@/components/ui/header-back";
-import {
-  QUIET_END_HOUR,
-  QUIET_START_HOUR,
-  REMINDER_HOUR_CHOICES,
-} from "@/constants/notifications";
-import { feedback } from "@/lib/feedback";
-import {
-  updateFeedbackSettings,
-  useFeedbackSettings,
-} from "@/lib/feedback-settings";
+import { audioService } from "@/lib/feedback/audio";
+import { haptics } from "@/lib/feedback/haptics";
 import { notifications } from "@/lib/notifications";
 import { settingsService } from "@/services/setting-service";
 import { colors } from "@/theme/tokens";
-import { audioService } from "@/utils/audio";
-import { haptics } from "@/utils/haptics";
-
-const hourLabel = (hour: number) =>
-  `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
 
 export default function SettingsScreen() {
-  // Legacy local settings (sound/haptics backed by settingsService)
   const [sound, setSound] = useState(settingsService.get("soundEnabled"));
   const [vibration, setVibration] = useState(
     settingsService.get("hapticsEnabled"),
   );
-  const [music, setMusic] = useState(true);
-  const [achievements, setAchievements] = useState(true);
-  const [updates, setUpdates] = useState(false);
+  const [reminders, setReminders] = useState(
+    settingsService.get("notificationsEnabled"),
+  );
   const [theme, setTheme] = useState("Light");
   const [language, setLanguage] = useState("English");
-
-  // Notification permission error message
   const [notice, setNotice] = useState<string | null>(null);
-
-  // Feedback settings (notifications, reminderHour) — saved to Supabase
-  const settings = useFeedbackSettings();
 
   const handleToggleHaptics = async (value: boolean) => {
     setVibration(value);
@@ -61,36 +35,33 @@ export default function SettingsScreen() {
     if (value) audioService.play("click");
   };
 
-  // Simple local toggle (music / achievements / updates)
-  const toggleLocal = (
-    name: string,
-    value: boolean,
-    setter: React.Dispatch<React.SetStateAction<boolean>>,
-  ) => {
-    setter(!value);
-    console.log(`${name}: ${!value}`);
-  };
-
-  // Reminders need the system permission first; if it's refused the switch
-  // stays off and the child is told where to turn it on.
   const toggleReminders = async (value: boolean) => {
     setNotice(null);
-    if (value && !(await notifications.requestPermission())) {
+    if (!value) {
+      setReminders(false);
+      await settingsService.set("notificationsEnabled", false);
+      await notifications.syncAll();
+      return;
+    }
+    if (!(await notifications.requestPermission())) {
       setNotice(
         "Notifications are blocked. Turn them on for Lumio in your phone's Settings.",
       );
       return;
     }
-    updateFeedbackSettings({ notifications: value });
-  };
+    setReminders(true);
+    await settingsService.set("notificationsEnabled", true);
+    await notifications.syncAll();
 
-  // ── Render ──────────────────────────────────────────────────────────────
+    // 4. send the test right now, so the child sees it working
+    await notifications.sendTest();
+  };
 
   return (
     <>
       <HeaderBack title={"Settings"} />
       <SafeLayoutScroll padding={40}>
-        {/* ── Sound & Experience ─────────────────────────────────────────── */}
+        {/* Sound & Experience */}
         <Section title="Sound & Experience" icon="volume-high">
           <SettingSwitch
             title="Sound Effects"
@@ -102,8 +73,9 @@ export default function SettingsScreen() {
           <SettingSwitch
             title="Background Music"
             subtitle="Music while you learn"
-            value={music}
-            onToggle={() => toggleLocal("Background Music", music, setMusic)}
+            value={false}
+            disabled={true}
+            onToggle={() => {}}
           />
           <Separator />
           <SettingSwitch
@@ -114,7 +86,7 @@ export default function SettingsScreen() {
           />
         </Section>
 
-        {/* ── Appearance ─────────────────────────────────────────────────── */}
+        {/* Appearance */}
         <Section title="Appearance" icon="color-palette">
           <OptionRow
             title="Theme"
@@ -123,12 +95,11 @@ export default function SettingsScreen() {
             onPress={() => {
               const next = theme === "Light" ? "Dark" : "Light";
               setTheme(next);
-              console.log("Theme:", next);
             }}
           />
         </Section>
 
-        {/* ── Language ───────────────────────────────────────────────────── */}
+        {/* Language */}
         <Section title="Language" icon="language">
           <OptionRow
             title="App Language"
@@ -137,84 +108,22 @@ export default function SettingsScreen() {
             onPress={() => {
               const next = language === "English" ? "Hindi" : "English";
               setLanguage(next);
-              console.log("Language:", next);
             }}
           />
         </Section>
 
-        {/* ── Notifications ──────────────────────────────────────────────── */}
+        {/* Notifications */}
         <Section title="Notifications" icon="notifications">
-          {/* Learning reminders — backed by useFeedbackSettings / Supabase */}
           <SettingSwitch
             title="Learning Reminders"
             subtitle="Reminders to keep learning"
-            value={settings.notifications}
+            value={reminders}
             onToggle={toggleReminders}
-          />
-          <Separator />
-          <SettingSwitch
-            title="Achievements"
-            subtitle="Celebrate your milestones"
-            value={achievements}
-            onToggle={() =>
-              toggleLocal("Achievements", achievements, setAchievements)
-            }
-          />
-          <Separator />
-          <SettingSwitch
-            title="App Updates"
-            subtitle="Hear about new activities"
-            value={updates}
-            onToggle={() => toggleLocal("App Updates", updates, setUpdates)}
           />
         </Section>
 
         {/* Permission-blocked notice */}
         {notice && <Text style={styles.notice}>{notice}</Text>}
-
-        {/* ── Daily Reminder Time (shown only when reminders are on) ─────── */}
-        {settings.notifications && (
-          <Section title="Daily Reminder Time" icon="time-outline">
-            <View style={styles.chipContainer}>
-              {REMINDER_HOUR_CHOICES.map((hour) => {
-                const selected = settings.reminderHour === hour;
-                return (
-                  <Pressable
-                    key={hour}
-                    onPress={() => {
-                      updateFeedbackSettings({ reminderHour: hour });
-                      feedback.select();
-                    }}
-                    style={[styles.chip, selected && styles.chipSelected]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        selected && styles.chipTextSelected,
-                      ]}
-                    >
-                      {hourLabel(hour)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <View style={styles.testButtonWrap}>
-              <Pressable
-                onPress={() => notifications.sendTest()}
-                style={styles.chip}
-              >
-                <Text style={styles.chipText}>Send a test notification</Text>
-              </Pressable>
-            </View>
-
-            <Text style={styles.hint}>
-              No reminders are sent between {hourLabel(QUIET_START_HOUR)} and{" "}
-              {hourLabel(QUIET_END_HOUR)}.
-            </Text>
-          </Section>
-        )}
 
         {/* <Section title="Help & Support" icon="help-circle">
           <OptionRow
@@ -258,6 +167,7 @@ type SettingSwitchProps = {
   title: string;
   subtitle: string;
   value: boolean;
+  disabled?: boolean;
   onToggle: (value: boolean) => void;
 };
 
@@ -265,6 +175,7 @@ function SettingSwitch({
   title,
   subtitle,
   value,
+  disabled,
   onToggle,
 }: SettingSwitchProps) {
   return (
@@ -282,6 +193,7 @@ function SettingSwitch({
           true: colors.primaryBg,
         }}
         thumbColor={colors.primary}
+        disabled={disabled}
       />
     </View>
   );

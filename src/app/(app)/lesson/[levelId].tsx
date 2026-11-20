@@ -14,10 +14,11 @@ import {
   useSaveLessonProgress,
 } from "@/hooks/use-lesson";
 import { subjectsKey } from "@/hooks/use-subjects";
+import { feedback } from "@/lib/feedback";
+import { preloadQuestion } from "@/lib/functions/question-image";
 import { useBackConfirm } from "@/lib/navigate-back";
 import { useSpeech } from "@/lib/text-speech";
 import { LessonQuestion } from "@/services/user-lessons";
-import { haptics } from "@/utils/haptics";
 import { useQueryClient } from "@tanstack/react-query";
 import QuestionLayout from "./question-layout";
 
@@ -54,7 +55,7 @@ function LessonPlay({
   const [selected, setSelected] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
 
-  const lastSave = useRef(Date.now()); // for the seconds since the last save
+  const lastSave = useRef(Date.now());
   const justCompleted = useRef(false);
   const save = useSaveLessonProgress();
   const { speak, stop } = useSpeech();
@@ -63,20 +64,24 @@ function LessonPlay({
   const isLast = current === total - 1;
 
   useEffect(() => {
+    questions.slice(current + 1, current + 4).forEach(preloadQuestion);
+  }, [current]);
+
+  useEffect(() => {
     stop();
     if (started) speak(question.prompt);
   }, [current, started]);
 
   const begin = () => {
-    haptics.trigger("medium");
+    feedback.tap();
     lastSave.current = Date.now();
     setStarted(true);
   };
 
-  // the answer is registered here: reveal it and save the progress
   const check = () => {
-    haptics.trigger("medium");
+    feedback.tap();
     const wrong = selected !== question.options[question.correct_index];
+    if (wrong) feedback.error();
     setChecked(true);
 
     const now = Date.now();
@@ -98,7 +103,7 @@ function LessonPlay({
   };
 
   const next = () => {
-    haptics.trigger("medium");
+    feedback.tap();
     if (isLast) {
       qc.invalidateQueries({ queryKey: lessonListKey(subjectId) });
       qc.invalidateQueries({ queryKey: subjectsKey });
@@ -116,7 +121,6 @@ function LessonPlay({
     router.back();
   };
 
-  // the warning popup, exactly as before: system back button, plus the returned function for the header
   const confirmBack = useBackConfirm(leave, started);
 
   return (
@@ -150,7 +154,7 @@ function LessonPlay({
             selected={selected}
             checked={checked}
             onSelect={(option) => {
-              haptics.trigger("selection");
+              feedback.select();
               speak(option);
               setSelected(option);
             }}
