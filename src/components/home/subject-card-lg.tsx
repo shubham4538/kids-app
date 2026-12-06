@@ -3,8 +3,8 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { formatTime } from "@/lib/functions/time-left";
 import { Subject } from "@/services/user-subjects";
-import { colors } from "@/theme/tokens";
-import { QuestProgressBar } from "./progress-bar";
+import { colors, fonts } from "@/theme/tokens";
+import { SubjectProgressBar } from "./progress-bar";
 
 interface ActiveSubjectCardProps {
   subject: Subject;
@@ -35,16 +35,15 @@ export default function ActiveSubjectCard({
             <Ionicons name="play" size={28} color={colors.primary} />
           </View>
         </View>
-
-        <View>
-          <Text>Time Spent {formatTime(subject.timeSpentSeconds)}</Text>
-        </View>
+        <Text style={styles.timeText}>
+          Time Spent {formatTime(subject.timeSpentSeconds)}
+        </Text>
 
         {/* Progress Bar */}
-        <QuestProgressBar
+        <SubjectProgressBar
           progress={subject.completedLessons}
           target={subject.totalLessons}
-        ></QuestProgressBar>
+        />
       </TouchableOpacity>
     </View>
   );
@@ -61,7 +60,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   activeCard: {
-    gap: 16,
+    gap: 10,
     borderRadius: 18,
     padding: 18,
     // elevation: 11,
@@ -89,8 +88,13 @@ const styles = StyleSheet.create({
   },
   activeMeta: {
     color: colors.textLight,
+    fontSize: 14,
+    fontFamily: fonts.semibold,
+  },
+  timeText: {
+    color: colors.gray100,
     fontSize: 13,
-    fontFamily: "QuicksandMedium",
+    fontFamily: fonts.medium,
   },
   playButton: {
     width: 52,

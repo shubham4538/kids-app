@@ -6,10 +6,9 @@ export default function TabLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
 
-        {/* <Stack.Screen name="settings" /> */}
         {/* <Stack.Screen
-          name="screens/hearts"
-          options={{ animation: "fade_from_bottom" }}
+          name="modification/settings"
+          options={{ animation: "fade_from_bottom", presentation:"" }}
         /> */}
       </Stack>
       {/* <StreakPopup event={event} onClose={clear} /> */}

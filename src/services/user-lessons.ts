@@ -1,5 +1,21 @@
 import { supabase } from "@/lib/supabase";
 
+export type Hole = {
+  piece: string;
+  locked?: boolean;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+export type DragPayload = {
+  piece_type: string;
+  hole_style: "outline" | "faded" | "plain";
+  background?: string;
+  holes: Hole[];
+  extras?: string[];
+};
+
 export type LessonCard = {
   lessonNo: number;
   total: number;
@@ -12,12 +28,14 @@ export type LessonCard = {
 export type LessonQuestion = {
   id: string;
   category: string;
-  type: "mcq" | "fib";
+  type: "mcq" | "fib" | "drag";
   prompt: string;
   options: string[];
   correct_index: number;
   explanation: string | null;
   is_image: boolean;
+  question_image: boolean;
+  payload?: DragPayload;
 };
 
 export type LessonData = {

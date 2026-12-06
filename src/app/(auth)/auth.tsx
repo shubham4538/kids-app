@@ -11,8 +11,12 @@ import {
 
 import SafeLayout from "@/components/layouts/safe-layout";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
+import { kidsKey } from "@/hooks/use-kids";
+import { supabase } from "@/lib/supabase";
 import { sendOtp, verifyOtp } from "@/services/auth-service";
+import { fetchKids } from "@/services/kids-serivice";
 import { colors } from "@/theme/tokens";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function AuthLayout({
   isSignUp = false,
@@ -27,6 +31,7 @@ export default function AuthLayout({
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const qc = useQueryClient();
 
   const isMobileValid = mobile.length === 10;
   const isOtpValid = otp.length === 6;
@@ -71,6 +76,8 @@ export default function AuthLayout({
     setError(null);
     try {
       await verifyOtp(mobile, otp);
+      await supabase.rpc("clear_active_kid");
+      await qc.fetchQuery({ queryKey: kidsKey, queryFn: fetchKids }); // load the fresh list now      qc.removeQueries({ queryKey: kidsKey });
       router.replace("/(app)/(tabs)");
     } catch (err) {
       setError(
@@ -117,7 +124,7 @@ export default function AuthLayout({
           </View>
         )}
 
-        {/* Mobile */}
+        {/* phone */}
         <View style={styles.container}>
           <View style={styles.headerRow}>
             <Text style={styles.labelText}>{"Mobile"}</Text>

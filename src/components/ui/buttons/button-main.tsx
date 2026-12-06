@@ -1,7 +1,7 @@
 import { BaseButtonProps } from "@/lib/types/button";
-import { colors } from "@/theme/tokens";
+import { colors, fonts } from "@/theme/tokens";
 import { router } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export function ButtonPrimarySimple({
   title = "GET STARTED",
@@ -47,7 +47,40 @@ export function ButtonSecondary({
   );
 }
 
+type Props = {
+  title: string;
+  onPress?: () => void;
+  disabled?: boolean;
+};
+
+export default function ButtonSmall({ title, onPress, disabled }: Props) {
+  return (
+    <TouchableOpacity disabled={disabled} onPress={onPress} activeOpacity={0.6}>
+      <View style={styles.button}>
+        <Text style={styles.text}>{title}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
+  button: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: colors.primary + "90",
+    backgroundColor: colors.primaryBg + "20",
+  },
+  text: {
+    fontSize: 13,
+    fontFamily: fonts.bold,
+    color: colors.primary,
+    letterSpacing: 0.8,
+  },
   buttonText: {
     fontSize: 16,
     fontFamily: "QuicksandBold",

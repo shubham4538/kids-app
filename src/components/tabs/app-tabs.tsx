@@ -9,6 +9,10 @@ const ICONS = {
     outline: require("../../../assets/images/tab-icons/home.png"),
     filled: require("../../../assets/images/tab-icons/home-filled.png"),
   },
+  chatbot: {
+    outline: require("../../../assets/images/tab-icons/message.png"),
+    filled: require("../../../assets/images/tab-icons/message-filled.png"),
+  },
   profile: {
     outline: require("../../../assets/images/tab-icons/profile.png"),
     filled: require("../../../assets/images/tab-icons/profile-filled.png"),
@@ -17,6 +21,7 @@ const ICONS = {
 
 const tabs = [
   { name: "index", title: "Home", icon: "home" },
+  { name: "chatbot", title: "Chatbot", icon: "chatbot" },
   { name: "profile", title: "Profile", icon: "profile" },
 ] as const;
 

@@ -10,6 +10,7 @@ import { haptics } from "@/lib/feedback/haptics";
 import { notifications } from "@/lib/notifications";
 import { settingsService } from "@/services/setting-service";
 import { colors } from "@/theme/tokens";
+import { router } from "expo-router";
 
 export default function SettingsScreen() {
   const [sound, setSound] = useState(settingsService.get("soundEnabled"));
@@ -19,8 +20,6 @@ export default function SettingsScreen() {
   const [reminders, setReminders] = useState(
     settingsService.get("notificationsEnabled"),
   );
-  const [theme, setTheme] = useState("Light");
-  const [language, setLanguage] = useState("English");
   const [notice, setNotice] = useState<string | null>(null);
 
   const handleToggleHaptics = async (value: boolean) => {
@@ -86,32 +85,6 @@ export default function SettingsScreen() {
           />
         </Section>
 
-        {/* Appearance */}
-        <Section title="Appearance" icon="color-palette">
-          <OptionRow
-            title="Theme"
-            subtitle="Choose how your app looks"
-            value={theme}
-            onPress={() => {
-              const next = theme === "Light" ? "Dark" : "Light";
-              setTheme(next);
-            }}
-          />
-        </Section>
-
-        {/* Language */}
-        <Section title="Language" icon="language">
-          <OptionRow
-            title="App Language"
-            subtitle="Choose your preferred language"
-            value={language}
-            onPress={() => {
-              const next = language === "English" ? "Hindi" : "English";
-              setLanguage(next);
-            }}
-          />
-        </Section>
-
         {/* Notifications */}
         <Section title="Notifications" icon="notifications">
           <SettingSwitch
@@ -124,6 +97,33 @@ export default function SettingsScreen() {
 
         {/* Permission-blocked notice */}
         {notice && <Text style={styles.notice}>{notice}</Text>}
+
+        {/* Account */}
+        <Section
+          title="Account"
+          icon="person-circle"
+          iconColor={colors.lavenderDark}
+          iconBgColor={colors.lavenderBg + "90"}
+          borderColor={colors.lavenderBorder}
+        >
+          <IconRow
+            title="Parent Area"
+            subtitle="Manage children and account"
+            icon="shield-checkmark"
+            color={colors.lavenderDark}
+            iconBgColor={colors.lavenderBg + "90"}
+            onPress={() => router.push("/select-kid")}
+          />
+          <Separator color={colors.lavenderBorder} />
+          <IconRow
+            title="Switch Profile"
+            subtitle="Change who is using the app"
+            icon="swap-horizontal"
+            color={colors.lavenderDark}
+            iconBgColor={colors.lavenderBg + "90"}
+            onPress={() => router.push("/select-kid")}
+          />
+        </Section>
 
         {/* <Section title="Help & Support" icon="help-circle">
           <OptionRow
@@ -202,35 +202,54 @@ function SettingSwitch({
 type SectionProps = {
   title: string;
   icon: keyof typeof Ionicons.glyphMap;
+  iconColor?: string;
+  iconBgColor?: string;
+  borderColor?: string;
   children: React.ReactNode;
 };
 
-function Section({ title, icon, children }: SectionProps) {
+function Section({
+  title,
+  icon,
+  iconColor = colors.primary,
+  iconBgColor = colors.primaryBg + "50",
+  borderColor = colors.border,
+  children,
+}: SectionProps) {
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <View style={styles.sectionIcon}>
-          <Ionicons name={icon} size={20} color={colors.primary} />
+        <View style={[styles.sectionIcon, { backgroundColor: iconBgColor }]}>
+          <Ionicons name={icon} size={20} color={iconColor} />
         </View>
         <Text style={styles.sectionTitle}>{title}</Text>
       </View>
 
-      <View style={styles.card}>{children}</View>
+      <View style={[styles.card, { borderColor }]}>{children}</View>
     </View>
   );
 }
 
-type OptionRowProps = {
+type IconRowProps = {
   title: string;
   subtitle?: string;
-  value?: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  color?: string;
+  iconBgColor?: string;
   onPress: () => void;
 };
 
-function OptionRow({ title, subtitle, value, onPress }: OptionRowProps) {
+function IconRow({
+  title,
+  subtitle,
+  icon,
+  color = colors.primary,
+  iconBgColor = colors.primaryBg + "50",
+  onPress,
+}: IconRowProps) {
   return (
     <TouchableOpacity
-      style={styles.settingRow}
+      style={[styles.settingRow, { backgroundColor: colors.lavenderBg + "50" }]}
       onPress={onPress}
       activeOpacity={0.7}
     >
@@ -239,20 +258,15 @@ function OptionRow({ title, subtitle, value, onPress }: OptionRowProps) {
         {subtitle && <Text style={styles.settingSubtitle}>{subtitle}</Text>}
       </View>
 
-      <View style={styles.optionValue}>
-        {value ? <Text style={styles.optionText}>{value}</Text> : null}
-        <Ionicons
-          name="chevron-forward"
-          size={18}
-          color={colors.textSecondary}
-        />
+      <View style={[styles.rowIcon, { backgroundColor: iconBgColor }]}>
+        <Ionicons name={icon} size={18} color={color} />
       </View>
     </TouchableOpacity>
   );
 }
 
-function Separator() {
-  return <View style={styles.separator} />;
+function Separator({ color = colors.border }: { color?: string }) {
+  return <View style={[styles.separator, { backgroundColor: color }]} />;
 }
 
 const styles = StyleSheet.create({
@@ -326,47 +340,11 @@ const styles = StyleSheet.create({
     color: colors.error,
     marginBottom: 16,
   },
-  chipContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    padding: 14,
-  },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-  },
-  chipSelected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primaryBg,
-  },
-  chipText: {
-    fontSize: 13,
-    fontFamily: "QuicksandBold",
-    color: colors.textSecondary,
-  },
-  chipTextSelected: {
-    color: colors.primary,
-  },
-  testButtonWrap: {
-    paddingHorizontal: 14,
-    paddingBottom: 8,
-  },
-  hint: {
-    fontSize: 12,
-    fontFamily: "QuicksandSemibold",
-    color: colors.textSecondary,
-    paddingHorizontal: 14,
-    paddingBottom: 12,
-  },
-  footer: {
-    textAlign: "center",
-    color: colors.textSecondary,
-    fontSize: 12,
-    marginTop: 24,
+  rowIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

@@ -5,7 +5,11 @@ import { fetchUser, updateUser } from "@/services/user-service";
 const userKey = ["user"] as const;
 
 export const useUser = () =>
-  useQuery({ queryKey: userKey, queryFn: fetchUser });
+  useQuery({
+    queryKey: userKey,
+    queryFn: fetchUser,
+    retry: false,
+  });
 
 export function useUpdateUser() {
   const qc = useQueryClient();

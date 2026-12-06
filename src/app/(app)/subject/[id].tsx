@@ -19,6 +19,7 @@ export default function SubjectScreen() {
   const { data: lessons } = useLessonList(subject?.id);
 
   if (isLoading || !lessons) return <StateView kind="loading" />;
+  // console.log(lessons);
 
   return (
     <>

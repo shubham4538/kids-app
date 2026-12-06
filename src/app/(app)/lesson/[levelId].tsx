@@ -15,11 +15,11 @@ import {
 } from "@/hooks/use-lesson";
 import { subjectsKey } from "@/hooks/use-subjects";
 import { feedback } from "@/lib/feedback";
-import { preloadQuestion } from "@/lib/functions/question-image";
 import { useBackConfirm } from "@/lib/navigate-back";
 import { useSpeech } from "@/lib/speech";
 import { LessonQuestion } from "@/services/user-lessons";
 import { useQueryClient } from "@tanstack/react-query";
+import DragQuestion from "./drag-question";
 import QuestionLayout from "./question-layout";
 
 export default function LessonScreen() {
@@ -50,6 +50,7 @@ function LessonPlay({
   const total = questions.length;
   const startAt = lesson.position < total ? lesson.position : 0;
 
+  const [solved, setSolved] = useState(false);
   const [started, setStarted] = useState(false);
   const [current, setCurrent] = useState(startAt);
   const [selected, setSelected] = useState<string | null>(null);
@@ -62,10 +63,11 @@ function LessonPlay({
 
   const question = questions[current];
   const isLast = current === total - 1;
+  const isDrag = question.type === "drag";
 
-  useEffect(() => {
-    questions.slice(current + 1, current + 4).forEach(preloadQuestion);
-  }, [current]);
+  // useEffect(() => {
+  //   questions.slice(current + 1, current + 4).forEach(preloadQuestion);
+  // }, [current]);
 
   useEffect(() => {
     stop();
@@ -117,6 +119,19 @@ function LessonPlay({
     setCurrent((c) => c + 1);
   };
 
+  const finishDrag = () => {
+    save.mutate({
+      subjectId,
+      lessonNo,
+      position: current + 1,
+      wrongIds: [],
+      seconds: (Date.now() - lastSave.current) / 1000,
+    });
+    lastSave.current = Date.now();
+    setSolved(false);
+    next();
+  };
+
   const leave = () => {
     qc.invalidateQueries({ queryKey: lessonListKey(subjectId) }); // the cards show the new position
     qc.invalidateQueries({ queryKey: subjectsKey }); // the completed count on the subject card
@@ -150,6 +165,12 @@ function LessonPlay({
               style={{ height: 150, width: 150 }}
             />
           </View>
+        ) : isDrag ? (
+          <DragQuestion
+            key={question.id}
+            payload={question.payload!}
+            onSolved={() => setSolved(true)}
+          />
         ) : (
           <QuestionLayout
             question={question}
@@ -168,14 +189,16 @@ function LessonPlay({
         title={
           !started
             ? "Get Started"
-            : !checked
-              ? "Check"
-              : isLast
+            : isDrag || checked
+              ? isLast
                 ? "Finish"
                 : "Continue"
+              : "Check"
         }
-        disabled={started && !checked && !selected}
-        onPress={!started ? begin : !checked ? check : next}
+        disabled={started && (isDrag ? !solved : !checked && !selected)}
+        onPress={
+          !started ? begin : isDrag ? finishDrag : !checked ? check : next
+        }
       />
     </SafeLayout>
   );

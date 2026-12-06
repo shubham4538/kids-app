@@ -1,8 +1,4 @@
-import {
-  FontAwesome6,
-  Ionicons,
-  MaterialCommunityIcons,
-} from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
   Pressable,
@@ -15,7 +11,6 @@ import {
 
 import Avatar from "@/components/avatar";
 import { useUser } from "@/hooks/use-user";
-import { feedback } from "@/lib/feedback";
 import { colors } from "@/theme/tokens";
 
 export default function ProfileScreen() {
@@ -150,17 +145,6 @@ export default function ProfileScreen() {
             <Ionicons name="add" size={24} color="#AFAFAF" />
           </TouchableOpacity>
         </ScrollView>
-
-        <Pressable
-          style={styles.settingsButton}
-          onPress={() => {
-            feedback.tap();
-            router.push("/modification/parent");
-          }}
-        >
-          <FontAwesome6 name="user-shield" size={16} color={colors.lavender} />
-          <Text style={styles.settingsText}>Parent area</Text>
-        </Pressable>
       </View>
     </ScrollView>
   );

@@ -34,7 +34,7 @@ export default function QuestionLayout({
   return (
     <View style={styles.content}>
       <Text style={styles.title}>{question.prompt}</Text>
-      {isImage && (
+      {isImage && question.question_image && (
         <Image
           source={{ uri: imageUrl(question.category, answerName, "question") }}
           style={styles.questionImage}

@@ -8,20 +8,32 @@ import Toast from "react-native-toast-message";
 import StateView from "@/components/layouts/state-view";
 import { toastConfig } from "@/components/modals/toast-config";
 import { AuthProvider, useAuth } from "@/context/auth-context";
+import { useKids } from "@/hooks/use-kids";
 import { useUser } from "@/hooks/use-user";
 import { notifications } from "@/lib/notifications";
 import { useAppStateFocus } from "@/utils/app-state-focus";
+import { ParentLockProvider, useParentLock } from "@/utils/parent-lock-state";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 // Notification channels, tap handling and reminder syncing
 notifications.start();
 
 export function RootLayout() {
-  const { data: user, isLoading } = useUser();
   const { session, loading } = useAuth();
+  const loggedIn = !!session;
+
+  const { data: kids, isLoading: isKidsLoading } = useKids();
+  const needsPick =
+    loggedIn && !!kids && kids.kids.length > 1 && !kids.activeId;
+  const { data: user, isLoading } = useUser();
+  // const setupComplete = !!user?.setup_complete;
+  const setupComplete = true;
+
+  const { unlocked } = useParentLock();
+
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(
     null,
   );
-  const loggedIn = !!session;
 
   useEffect(() => {
     // AsyncStorage.removeItem("hasSeenOnboarding");
@@ -32,10 +44,17 @@ export function RootLayout() {
     });
   }, []);
 
-  // const setupComplete = !!user?.setup_complete;
-  const setupComplete = true;
+  console.log(
+    "kids:",
+    kids?.kids.length,
+    "active:",
+    kids?.activeId,
+    "needsPick:",
+    needsPick,
+  );
 
-  if (loading || isLoading) return <StateView kind="loading"></StateView>;
+  if (loading || (loggedIn && (isLoading || isKidsLoading)))
+    return <StateView kind="loading" />;
 
   return (
     <Stack screenOptions={{ headerShown: false, statusBarHidden: true }}>
@@ -47,19 +66,27 @@ export function RootLayout() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={loggedIn && !setupComplete}>
+      <Stack.Protected guard={loggedIn && !needsPick && !setupComplete}>
         <Stack.Screen name="(setup)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={loggedIn && setupComplete}>
+      <Stack.Protected guard={loggedIn && !needsPick && setupComplete}>
         <Stack.Screen name="(app)" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={loggedIn && unlocked}>
+        <Stack.Screen name="(parent)" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={loggedIn}>
+        <Stack.Screen name="select-kid" />
       </Stack.Protected>
     </Stack>
   );
 }
 
 export default function TabLayout() {
-  const queryClient = new QueryClient();
+  const [queryClient] = useState(() => new QueryClient());
 
   const [fontsLoaded] = useFonts({
     QuicksandLight: require("@/assets/fonts/Quicksand-Light.ttf"),
@@ -73,11 +100,15 @@ export default function TabLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RootLayout />
-        <Toast config={toastConfig} />
-      </AuthProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ParentLockProvider>
+            <RootLayout />
+            <Toast config={toastConfig} />
+          </ParentLockProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
