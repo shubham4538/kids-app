@@ -1,43 +1,59 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
+import Toast from "react-native-toast-message";
 
-import { useAuth } from "@/context/auth-context";
-import { profileKey } from "@/hooks/use-profile";
-import { fetchParentReport } from "@/services/parent.service";
-import {
-  cancelAccountDeletion,
-  fetchDeletionGraceDays,
-  requestAccountDeletion,
-} from "@/services/profile.service";
+import { useKids } from "@/hooks/use-kids";
+import { feedback } from "@/lib/feedback";
+import { selectKid } from "@/services/kids-serivice";
+import { useParentLock } from "@/utils/parent-lock-state";
 
-export function useParentReport(enabled: boolean) {
-  const userId = useAuth().session?.user.id;
-  return useQuery({
-    queryKey: ["parent-report", userId],
-    queryFn: fetchParentReport,
-    enabled: enabled && !!userId,
-  });
+// Kids list plus whichever child is currently active
+export function useActiveKid() {
+  const kids = useKids();
+  const list = kids.data?.kids ?? [];
+  const activeId =
+    kids.data?.activeId ?? (list.length === 1 ? list[0].id : null);
+
+  return {
+    list,
+    activeId,
+    activeKid: list.find((k) => k.id === activeId),
+    isLoading: kids.isLoading,
+    error: kids.error,
+    refetch: kids.refetch,
+  };
 }
 
-export function useDeletionGraceDays() {
-  return useQuery({ queryKey: ["deletion-grace-days"], queryFn: fetchDeletionGraceDays });
-}
-
-// Requesting deletion signs the child out (AuthProvider sends the app back
-// to the intro), so no cached data of this child may remain
-export function useRequestDeletion() {
-  const userId = useAuth().session?.user.id;
+// Switches the active child without resetting cached data, so the root
+// layout doesn't drop back to its loading screen (which would lock the
+// parent area). Everything refetches for the new child in the background.
+export function useParentSwitchKid() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => requestAccountDeletion(userId!),
-    onSuccess: () => queryClient.clear(),
+    mutationFn: selectKid,
+    onMutate: () => feedback.select(),
+    onSuccess: () => queryClient.invalidateQueries(),
+    onError: () =>
+      Toast.show({ type: "error", text1: "Couldn't switch profile" }),
   });
 }
 
-export function useCancelDeletion() {
-  const userId = useAuth().session?.user.id;
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: cancelAccountDeletion,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKey(userId) }),
-  });
+// Leaves the parent area: back to the child app, or to the PIN on a parent's phone
+export function useExitParentArea() {
+  const { lock, deviceMode } = useParentLock();
+  const { list, activeId } = useActiveKid();
+  const isParentPhone = deviceMode === "parent";
+
+  const exit = () => {
+    feedback.tap();
+    const target = isParentPhone
+      ? "/parent-lock"
+      : list.length > 1 && !activeId
+        ? "/select-kid"
+        : "/(app)/(tabs)";
+    router.replace(target);
+    lock();
+  };
+
+  return { exit, isParentPhone };
 }

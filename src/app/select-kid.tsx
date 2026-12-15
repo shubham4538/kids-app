@@ -1,14 +1,18 @@
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 
 import Avatar from "@/components/avatar";
 import SafeLayoutScroll from "@/components/layouts/safe-layout-scroll";
 import StateView from "@/components/layouts/state-view";
+import { useAuth } from "@/context/auth-context";
 import { useKids, useSelectKid } from "@/hooks/use-kids";
 import { colors, fonts, fontSizes } from "@/theme/tokens";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function SelectKidScreen() {
+  const { session } = useAuth();
+  const name = session?.user?.phone;
   const { data, isLoading } = useKids();
   const select = useSelectKid();
 
@@ -41,6 +45,18 @@ export default function SelectKidScreen() {
           <Text style={styles.name}>{kid.name}</Text>
         </Pressable>
       ))}
+      <Pressable
+        style={styles.card}
+        onPress={() => router.push("/parent-lock")}
+      >
+        <View style={styles.icon}>
+          <Ionicons name="lock-closed" size={28} color={colors.purple} />
+        </View>
+        <View>
+          <Text style={styles.title}>Parent</Text>
+          <Text style={styles.sub}>{name}</Text>
+        </View>
+      </Pressable>
     </SafeLayoutScroll>
   );
 }
@@ -68,5 +84,18 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: fontSizes.base,
     color: colors.ink900,
+  },
+  icon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.white,
+  },
+  sub: {
+    fontFamily: fonts.medium,
+    fontSize: fontSizes.sm,
+    color: colors.ink500,
   },
 });

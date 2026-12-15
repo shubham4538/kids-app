@@ -64,32 +64,34 @@ export function ButtonSecondaryImage({
 
 export function OptionAnswer({
   title,
-  state,
+  state = "default",
   disabled,
   onPress,
 }: OptionButtonProps) {
+  const look = LOOK[state];
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       style={[
         styles.button,
-        { backgroundColor: LOOK[state!].bg, borderColor: LOOK[state!].border },
+        { backgroundColor: look.bg, borderColor: look.border },
         disabled && { opacity: 0.5 },
       ]}
     >
-      <Text style={[styles.title, { color: LOOK[state!].text }]}>{title}</Text>
+      <Text style={[styles.title, { color: look.text }]}>{title}</Text>
     </Pressable>
   );
 }
 
 export function OptionAnswerImage({
   title,
-  state,
+  state = "default",
   disabled,
   onPress,
   image,
 }: OptionButtonImageProps) {
+  const look = LOOK[state];
   return (
     <Pressable
       onPress={onPress}
@@ -97,12 +99,12 @@ export function OptionAnswerImage({
       style={[
         styles.button,
         styles.buttonImage,
-        { backgroundColor: LOOK[state!].bg, borderColor: LOOK[state!].border },
+        { backgroundColor: look.bg, borderColor: look.border },
         disabled && { opacity: 0.5 },
       ]}
     >
       <Image source={image} style={{ height: 70, width: 55 }} />
-      <Text style={[styles.title, { color: LOOK[state!].text }]}>{title}</Text>
+      <Text style={[styles.title, { color: look.text }]}>{title}</Text>
     </Pressable>
   );
 }

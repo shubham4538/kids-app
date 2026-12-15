@@ -11,6 +11,7 @@ import DatePicker from "@/components/ui/date-picker";
 import InputText from "@/components/ui/input-text";
 import { haptics } from "@/lib/feedback/haptics";
 import { useBackConfirm } from "@/lib/navigate-back";
+import type { OptionState } from "@/lib/types/button";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Animated, {
   FadeInLeft,
@@ -25,12 +26,18 @@ export default function SetupLayout({
   questions,
   onComplete,
   storageKey,
+  mode,
+  onExit,
 }: {
   heading: string;
   questions: any[];
   onComplete: () => void;
   storageKey: string;
+  mode?: "select" | "quiz";
+  onExit?: () => void;
 }) {
+  const isSelectMode =
+    mode ? mode === "select" : storageKey === "userDetails";
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [started, setStarted] = useState(false);
   const [current, setCurrent] = useState(0);
@@ -39,11 +46,11 @@ export default function SetupLayout({
   const question = questions[current];
 
   useBackConfirm(() => {
-    // setAnswers({});
-    // setStarted(false);
-    // setCurrent(0);
-    // setTarget(null);
-    BackHandler.exitApp();
+    if (onExit) {
+      onExit();
+    } else {
+      BackHandler.exitApp();
+    }
   }, started);
 
   useEffect(() => {
@@ -104,7 +111,13 @@ export default function SetupLayout({
           started={started}
           current={current}
           total={questions.length}
-          onBack={() => go(current - 1)}
+          onBack={() => {
+            if (!started) {
+              onExit?.();
+            } else {
+              go(current - 1);
+            }
+          }}
         />
 
         {/* Content */}
@@ -131,24 +144,33 @@ export default function SetupLayout({
               <View style={{ gap: 10 }}>
                 {question.options ? (
                   question.options.map((option: any) => {
-                    return storageKey === "userDetails" ? (
-                      <OptionSelect
-                        key={option}
-                        title={option}
-                        selected={answers[question.id] === option}
-                        onPress={() => selectOption(option)}
-                      />
-                    ) : (
+                    if (isSelectMode) {
+                      return (
+                        <OptionSelect
+                          key={option}
+                          title={option}
+                          selected={answers[question.id] === option}
+                          onPress={() => selectOption(option)}
+                        />
+                      );
+                    }
+
+                    const picked = answers[question.id];
+                    const state: OptionState = !picked
+                      ? "default"
+                      : option === question.answer
+                        ? "correct"
+                        : picked === option
+                          ? "wrong"
+                          : "default";
+
+                    return (
                       <OptionAnswer
                         key={option}
                         title={option}
-                        selected={answers[question.id] === option}
-                        answer={question.answer === option}
-                        onPress={() => selectOption(option)}
-                        disabled={
-                          !!answers[question.id] &&
-                          answers[question.id] !== option
-                        }
+                        state={state}
+                        onPress={() => !picked && selectOption(option)}
+                        disabled={!!picked && state === "default"}
                       />
                     );
                   })
@@ -156,12 +178,20 @@ export default function SetupLayout({
                   <>
                     {question.type === "text" && (
                       <InputText
+                        value={answers[question.id] ?? ""}
                         onChangeText={selectOption}
                         placeholder={question.placeholder}
                       />
                     )}
                     {question.type === "date" && (
-                      <DatePicker selectDate={selectOption} />
+                      <DatePicker
+                        value={
+                          answers[question.id]
+                            ? new Date(answers[question.id])
+                            : undefined
+                        }
+                        selectDate={selectOption}
+                      />
                     )}
                   </>
                 )}

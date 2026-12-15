@@ -9,7 +9,6 @@ import StateView from "@/components/layouts/state-view";
 import { toastConfig } from "@/components/modals/toast-config";
 import { AuthProvider, useAuth } from "@/context/auth-context";
 import { useKids } from "@/hooks/use-kids";
-import { useUser } from "@/hooks/use-user";
 import { notifications } from "@/lib/notifications";
 import { useAppStateFocus } from "@/utils/app-state-focus";
 import { ParentLockProvider, useParentLock } from "@/utils/parent-lock-state";
@@ -25,11 +24,9 @@ export function RootLayout() {
   const { data: kids, isLoading: isKidsLoading } = useKids();
   const needsPick =
     loggedIn && !!kids && kids.kids.length > 1 && !kids.activeId;
-  const { data: user, isLoading } = useUser();
-  // const setupComplete = !!user?.setup_complete;
-  const setupComplete = true;
 
-  const { unlocked } = useParentLock();
+  const { unlocked, deviceMode, ready } = useParentLock();
+  const locked = deviceMode === "parent" && !unlocked;
 
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(
     null,
@@ -53,7 +50,7 @@ export function RootLayout() {
     needsPick,
   );
 
-  if (loading || (loggedIn && (isLoading || isKidsLoading)))
+  if (loading || !ready || (loggedIn && isKidsLoading))
     return <StateView kind="loading" />;
 
   return (
@@ -66,20 +63,20 @@ export function RootLayout() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={loggedIn && !needsPick && !setupComplete}>
-        <Stack.Screen name="(setup)" />
+      <Stack.Protected guard={loggedIn && !locked && !needsPick}>
+        <Stack.Screen name="(app)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={loggedIn && !needsPick && setupComplete}>
-        <Stack.Screen name="(app)" />
+      <Stack.Protected guard={loggedIn && !locked}>
+        <Stack.Screen name="select-kid" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={loggedIn}>
+        <Stack.Screen name="parent-lock" />
       </Stack.Protected>
 
       <Stack.Protected guard={loggedIn && unlocked}>
         <Stack.Screen name="(parent)" />
-      </Stack.Protected>
-
-      <Stack.Protected guard={loggedIn}>
-        <Stack.Screen name="select-kid" />
       </Stack.Protected>
     </Stack>
   );

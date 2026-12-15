@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { Subject } from "@/lib/types/subject";
+import { Subject } from "@/services/user-subjects";
 import { colors } from "@/theme/tokens";
 
 interface SmallSubjectCardProps {

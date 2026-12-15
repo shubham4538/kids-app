@@ -112,7 +112,7 @@ export default function SettingsScreen() {
             icon="shield-checkmark"
             color={colors.lavenderDark}
             iconBgColor={colors.lavenderBg + "90"}
-            onPress={() => router.push("/select-kid")}
+            onPress={() => router.push("/parent-lock")}
           />
           <Separator color={colors.lavenderBorder} />
           <IconRow

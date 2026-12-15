@@ -190,16 +190,6 @@ export default function EditProfileScreen() {
               </View>
             </Section>
 
-            <Section label="PHONE">
-              <Pressable
-                style={[styles.input, styles.phoneRow]}
-                onPress={() => router.push("/modification/change-phone")}
-              >
-                <Text style={styles.phoneText}>{user?.phone}</Text>
-                <Text style={styles.link}>Change</Text>
-              </Pressable>
-            </Section>
-
             {!!error && <Text style={styles.error}>{error}</Text>}
           </ScrollView>
 
@@ -346,21 +336,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.ink900,
     backgroundColor: colors.paper,
-  },
-  phoneRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  phoneText: {
-    fontSize: fontSizes.base,
-    fontFamily: fonts.semibold,
-    color: colors.ink900,
-  },
-  link: {
-    fontFamily: fonts.bold,
-    fontSize: fontSizes.md,
-    color: PURPLE,
   },
   wrapRow: {
     // flexDirection: "row",
