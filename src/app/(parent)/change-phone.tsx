@@ -1,6 +1,8 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -8,36 +10,60 @@ import {
   TouchableOpacity,
 } from "react-native";
 
+import SafeLayout from "@/components/layouts/safe-layout";
 import HeaderBack from "@/components/ui/header-back";
+import { feedback } from "@/lib/feedback";
+import { requestPhoneChange, verifyPhoneChange } from "@/services/auth-service";
 import { colors } from "@/theme/tokens";
 
-export default function ChangePhoneScreen() {
-  const queryClient = useQueryClient();
+function formatPhone(raw: string) {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("+")) return `+${trimmed.replace(/\D/g, "")}`;
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length === 10 ? `+91${digits}` : `+${digits}`;
+}
+
+export default function ParentChangePhoneScreen() {
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [token, setToken] = useState("");
-  // const sendCode = () => {
-  //   const formatted = formatPhone(phone);
-  //   requestChange.mutate(formatted, { onSuccess: () => setSentTo(formatted) });
-  // };
-  // const verify = () =>
-  //   verifyOtp.mutate(
-  //     { phone: sentTo!, token, type: "phone_change" },
-  //     {
-  //       // A DB trigger copies the verified phone into profiles
-  //       onSuccess: async () => {
-  //         await queryClient.invalidateQueries({ queryKey: ["profile"] });
-  //         router.back();
-  //       },
-  //     },
-  //   );
-  // const pending = requestChange.isPending || verifyOtp.isPending;
-  // const error = requestChange.error ?? verifyOtp.error;
+
+  const sendMutation = useMutation({
+    mutationFn: requestPhoneChange,
+    onSuccess: (_data, formatted) => {
+      feedback.tap();
+      setSentTo(formatted);
+    },
+    onError: () => feedback.wrong(),
+  });
+
+  const verifyMutation = useMutation({
+    mutationFn: ({ nextPhone, otp }: { nextPhone: string; otp: string }) =>
+      verifyPhoneChange(nextPhone, otp),
+    onSuccess: () => {
+      feedback.correct();
+      router.back();
+    },
+    onError: () => feedback.wrong(),
+  });
+
+  const pending = sendMutation.isPending || verifyMutation.isPending;
+  const error = sendMutation.error ?? verifyMutation.error;
   const canSubmit = sentTo
     ? token.length === 6
     : phone.replace(/\D/g, "").length >= 10;
+
+  const handleSubmit = () => {
+    if (!canSubmit || pending) return;
+    if (sentTo) {
+      verifyMutation.mutate({ nextPhone: sentTo, otp: token });
+    } else {
+      sendMutation.mutate(formatPhone(phone));
+    }
+  };
+
   return (
-    <>
+    <SafeLayout>
       <HeaderBack title="Change Phone" />
       <ScrollView
         contentContainerStyle={styles.content}
@@ -51,10 +77,11 @@ export default function ChangePhoneScreen() {
             ? `We sent a 6-digit code to ${sentTo}`
             : "We'll send a code to your new number to confirm it."}
         </Text>
+
         {sentTo ? (
           <TextInput
             key="otp"
-            style={[styles.input, { letterSpacing: 8, textAlign: "center" }]}
+            style={[styles.input, styles.otpInput]}
             placeholder="------"
             placeholderTextColor={colors.textSecondary}
             value={token}
@@ -77,23 +104,30 @@ export default function ChangePhoneScreen() {
             autoFocus
           />
         )}
-        {/* {error && <Text style={styles.error}>{error.message}</Text>} */}
-        {/* <TouchableOpacity
-              style={[styles.button, !canSubmit && { opacity: 0.6 }]}
-              onPress={sentTo ? verify : sendCode}
-              disabled={!canSubmit || pending}
-            >
-              {pending ? (
-                <ActivityIndicator color={colors.white} />
-              ) : (
-                <Text style={styles.buttonText}>
-                  {sentTo ? "Verify" : "Send OTP"}
-                </Text>
-              )}
-            </TouchableOpacity> */}
+
+        {error && <Text style={styles.error}>{error.message}</Text>}
+
+        <TouchableOpacity
+          style={[styles.button, (!canSubmit || pending) && styles.buttonDisabled]}
+          onPress={handleSubmit}
+          disabled={!canSubmit || pending}
+          activeOpacity={0.8}
+        >
+          {pending ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buttonText}>
+              {sentTo ? "Verify" : "Send OTP"}
+            </Text>
+          )}
+        </TouchableOpacity>
+
         {sentTo && (
           <TouchableOpacity
             onPress={() => {
+              feedback.tap();
+              sendMutation.reset();
+              verifyMutation.reset();
               setSentTo(null);
               setToken("");
             }}
@@ -104,7 +138,7 @@ export default function ChangePhoneScreen() {
           </TouchableOpacity>
         )}
       </ScrollView>
-    </>
+    </SafeLayout>
   );
 }
 
@@ -137,6 +171,10 @@ const styles = StyleSheet.create({
     color: colors.text,
     backgroundColor: colors.surface,
   },
+  otpInput: {
+    letterSpacing: 8,
+    textAlign: "center",
+  },
   error: {
     fontSize: 14,
     fontFamily: "QuicksandMedium",
@@ -151,10 +189,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     marginTop: 8,
   },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
   buttonText: {
     fontSize: 16,
     fontFamily: "QuicksandBold",
-    color: "#fff",
+    color: "#FFFFFF",
   },
   footer: {
     fontSize: 14,

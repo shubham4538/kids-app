@@ -37,6 +37,7 @@ export default function QuestionLayout({
       {isImage && question.question_image && (
         <Image
           source={{ uri: imageUrl(question.category, answerName, "question") }}
+          cachePolicy="memory-disk"
           style={styles.questionImage}
           contentFit="contain"
         />

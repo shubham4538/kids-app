@@ -1,10 +1,13 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Toast from "react-native-toast-message";
+
+import { useOnline } from "@/context/network-context";
 import {
   fetchLessonList,
   fetchLessonQuestions,
   SaveInput,
   saveLessonProgress,
 } from "@/services/user-lessons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const lessonListKey = (subjectId: string) =>
   ["lesson-list", subjectId] as const;
@@ -19,6 +22,12 @@ export const useLessonList = (subjectId: string | undefined) =>
     enabled: !!subjectId,
   });
 
+const NON_RETRYABLE = new Set([
+  "LESSON_LOCKED",
+  "LESSON_NOT_FOUND",
+  "USER_NOT_FOUND",
+]);
+
 // one lesson's questions plus where the kid left off
 export const useLessonQuestions = (
   subjectId: string | undefined,
@@ -30,13 +39,16 @@ export const useLessonQuestions = (
     enabled: !!subjectId && !!lessonNo,
     staleTime: Infinity, // the questions are fixed, and a refetch mid-lesson would reset the screen
     refetchOnWindowFocus: false,
-    retry: false, // LESSON_LOCKED is a real answer
+    retry: (count, err: any) =>
+      count < 2 && !NON_RETRYABLE.has(err?.code ?? ""),
   });
 
 export function useSaveLessonProgress() {
   const qc = useQueryClient();
+  const { checkNow } = useOnline();
   return useMutation({
     mutationFn: (input: SaveInput) => saveLessonProgress(input),
+    retry: 2,
     onSuccess: (result, input) => {
       // the cards only need a refresh when something visible changed
       if (result.justCompleted) {
@@ -48,6 +60,14 @@ export function useSaveLessonProgress() {
           ? { ...old, position: result.position, completed: result.completed }
           : old,
       );
+    },
+    onError: () => {
+      checkNow();
+      Toast.show({
+        type: "error",
+        text1: "Couldn't save progress",
+        text2: "Check your internet connection.",
+      });
     },
   });
 }

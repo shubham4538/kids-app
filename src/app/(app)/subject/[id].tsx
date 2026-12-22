@@ -14,10 +14,33 @@ import { View } from "react-native";
 
 export default function SubjectScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: subjectData, isLoading } = useSubjects();
+  const {
+    data: subjectData,
+    isLoading,
+    isError: subjectsError,
+    refetch: refetchSubjects,
+  } = useSubjects();
   const subject = subjectData?.filter((subject) => subject.id === id)[0];
-  const { data: lessons } = useLessonList(subject?.id);
+  const {
+    data: lessons,
+    isError: lessonsError,
+    refetch: refetchLessons,
+  } = useLessonList(subject?.id);
 
+  if (subjectsError || lessonsError) {
+    return (
+      <>
+        <HeaderBack title={subject?.name ?? "Subject"} />
+        <StateView
+          kind="error"
+          onRetry={() => {
+            refetchSubjects();
+            refetchLessons();
+          }}
+        />
+      </>
+    );
+  }
   if (isLoading || !lessons) return <StateView kind="loading" />;
   // console.log(lessons);
 

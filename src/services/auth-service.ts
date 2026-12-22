@@ -51,3 +51,18 @@ export async function verifyOtp(phone: string, token: string) {
 
   return user;
 }
+
+export async function requestPhoneChange(phone: string) {
+  const { error } = await supabase.auth.updateUser({ phone });
+  if (error) throw error;
+}
+
+export async function verifyPhoneChange(phone: string, token: string) {
+  const { data, error } = await supabase.auth.verifyOtp({
+    phone,
+    token,
+    type: "phone_change",
+  });
+  if (error) throw error;
+  return data.user;
+}

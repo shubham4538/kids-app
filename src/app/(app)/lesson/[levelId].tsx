@@ -8,6 +8,7 @@ import SafeLayout from "@/components/layouts/safe-layout";
 import StateView from "@/components/layouts/state-view";
 import ProgressHeader from "@/components/lesson/progress-header";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
+import { useOnline } from "@/context/network-context";
 import {
   lessonListKey,
   useLessonQuestions,
@@ -15,9 +16,15 @@ import {
 } from "@/hooks/use-lesson";
 import { subjectsKey } from "@/hooks/use-subjects";
 import { feedback } from "@/lib/feedback";
+import { preloadQuestions } from "@/lib/functions/question-image";
 import { useBackConfirm } from "@/lib/navigate-back";
 import { useSpeech } from "@/lib/speech";
-import { DotPayload, DragPayload, LessonQuestion } from "@/services/user-lessons";
+import {
+  DotPayload,
+  DragPayload,
+  lessonErrorMessage,
+  LessonQuestion,
+} from "@/services/user-lessons";
 import { useQueryClient } from "@tanstack/react-query";
 import DotQuestion from "./dot-question";
 import DragQuestion from "./drag-question";
@@ -29,8 +36,24 @@ export default function LessonScreen() {
     subjectId: string;
   }>();
   const lessonNo = Number(levelId);
-  const { data: lesson } = useLessonQuestions(subjectId, lessonNo);
+  const {
+    data: lesson,
+    isError,
+    error,
+    refetch,
+  } = useLessonQuestions(subjectId, lessonNo);
 
+  if (isError) {
+    return (
+      <SafeLayout>
+        <StateView
+          kind="error"
+          message={lessonErrorMessage(error)}
+          onRetry={() => refetch()}
+        />
+      </SafeLayout>
+    );
+  }
   if (!lesson) return <StateView kind="loading" />;
   return (
     <LessonPlay lesson={lesson} subjectId={subjectId} lessonNo={lessonNo} />
@@ -60,6 +83,7 @@ function LessonPlay({
   const lastSave = useRef(Date.now());
   const justCompleted = useRef(false);
   const save = useSaveLessonProgress();
+  const { isOnline } = useOnline();
   const { speak, stop } = useSpeech();
 
   const question = questions[current];
@@ -68,9 +92,10 @@ function LessonPlay({
   const isDot = question.type === "dot";
   const isInteractive = isDrag || isDot;
 
-  // useEffect(() => {
-  //   questions.slice(current + 1, current + 4).forEach(preloadQuestion);
-  // }, [current]);
+  // Preload initial questions immediately (before Get Started) and upcoming questions as the child progresses
+  useEffect(() => {
+    preloadQuestions(questions.slice(current, current + 4));
+  }, [current, questions]);
 
   useEffect(() => {
     stop();
@@ -204,7 +229,10 @@ function LessonPlay({
                 : "Continue"
               : "Check"
         }
-        disabled={started && (isInteractive ? !solved : !checked && !selected)}
+        disabled={
+          !isOnline ||
+          (started && (isInteractive ? !solved : !checked && !selected))
+        }
         onPress={
           !started
             ? begin

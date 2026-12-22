@@ -11,22 +11,20 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { useOnline } from "@/context/network-context";
 import { feedback } from "@/lib/feedback";
+import {
+  pieceImageUrl,
+  STORAGE_IMAGE_BASE,
+} from "@/lib/functions/question-image";
 import { DragPayload, Hole } from "@/services/user-lessons";
 
-const IMAGE_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/public/images`;
+const IMAGE_BASE = STORAGE_IMAGE_BASE;
 const ASPECT = 1520 / 2160; // the stand and string images
 const TRAY_H = 130;
 const MAX_TRAY_SLOTS = 8;
 
-const pieceUrl = (type: string, value: string) =>
-  type === "bead"
-    ? `${IMAGE_BASE}/pattern/beads/${value}.png`
-    : type === "puzzle"
-      ? `${IMAGE_BASE}/pattern/puzzle/${value}.png` // value is "folder/name", e.g. shapes/circle
-      : type === "grid"
-        ? `${IMAGE_BASE}/pattern/grid/${value}.png`
-        : `${IMAGE_BASE}/${type}/${value}.png`;
+const pieceUrl = pieceImageUrl;
 
 const shuffle = <T,>(list: T[]) => {
   const a = [...list];
@@ -137,7 +135,12 @@ function TrayBead(props: {
         ]}
       >
         <Animated.View entering={ZoomIn.duration(180)} style={styles.fill}>
-          <Image source={{ uri }} style={styles.fill} contentFit="contain" />
+          <Image
+            source={{ uri }}
+            cachePolicy="memory-disk"
+            style={styles.fill}
+            contentFit="contain"
+          />
         </Animated.View>
       </Animated.View>
     </GestureDetector>
@@ -153,8 +156,15 @@ export default function DragQuestion({
   payload: DragPayload;
   onSolved: () => void;
 }) {
+  const { isOnline } = useOnline();
+  const [imgRetry, setImgRetry] = useState(0);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [filled, setFilled] = useState<number[]>([]); // holes the child has filled
+
+  // Re-trigger image load automatically when connectivity returns
+  useEffect(() => {
+    if (isOnline) setImgRetry((n) => n + 1);
+  }, [isOnline]);
 
   const open = useMemo(
     () => payload.holes.map((h, i) => ({ ...h, i })).filter((h) => !h.locked),
@@ -278,17 +288,19 @@ export default function DragQuestion({
   return (
     <View style={styles.root} onLayout={onLayout}>
       {payload.background && (
-        <Image
-          source={{ uri: `${IMAGE_BASE}/${payload.background}.png` }}
-          style={{
-            position: "absolute",
-            left: boardLeft,
-            top: boardTop,
-            width: boardW,
-            height: boardH,
-          }}
-          contentFit="contain"
-        />
+          <Image
+            key={`bg-${imgRetry}`}
+            source={{ uri: `${IMAGE_BASE}/${payload.background}.png` }}
+            cachePolicy="memory-disk"
+            style={{
+              position: "absolute",
+              left: boardLeft,
+              top: boardTop,
+              width: boardW,
+              height: boardH,
+            }}
+            contentFit="contain"
+          />
       )}
 
       {payload.holes.map((h, i) => {
@@ -307,7 +319,9 @@ export default function DragQuestion({
           return (
             <View key={i} style={base} pointerEvents="none">
               <Image
+                key={`h-${i}-${imgRetry}`}
                 source={{ uri: pieceUrl(payload.piece_type, h.piece) }}
+                cachePolicy="memory-disk"
                 style={styles.fill}
                 contentFit="contain"
               />
@@ -317,7 +331,9 @@ export default function DragQuestion({
           return (
             <View key={i} style={[base, { opacity: 0.3 }]} pointerEvents="none">
               <Image
+                key={`f-${i}-${imgRetry}`}
                 source={{ uri: pieceUrl(payload.piece_type, h.piece) }}
+                cachePolicy="memory-disk"
                 style={styles.fill}
                 contentFit="contain"
               />

@@ -52,7 +52,27 @@ export default function ParentProfileScreen() {
         iconColor={colors.lavenderDark}
         iconStyle={styles.iconLavender}
       >
-        <InfoRow icon="call" label="Phone number" value={phone} />
+        <TouchableOpacity
+          style={styles.row}
+          activeOpacity={0.7}
+          onPress={() => {
+            feedback.tap();
+            router.push("/(parent)/change-phone");
+          }}
+        >
+          <View style={styles.rowIcon}>
+            <Ionicons name="call" size={18} color={colors.lavenderDark} />
+          </View>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>Phone number</Text>
+            <Text style={styles.rowSubtitle}>{phone}</Text>
+          </View>
+          <Ionicons
+            name="chevron-forward"
+            size={18}
+            color={colors.textSecondary}
+          />
+        </TouchableOpacity>
         <Separator />
         <InfoRow icon="people" label="Children" value={`${list.length}`} />
         <Separator />

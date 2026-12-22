@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import Avatar from "@/components/avatar";
+import StateView from "@/components/layouts/state-view";
 import SubjectsLayout from "@/components/layouts/subjects-layout";
 import { useHomeData } from "@/hooks/use-learning";
 import { feedback } from "@/lib/feedback";
@@ -76,7 +77,11 @@ export default function HomeScreen() {
           <Text>Result</Text>
         </Pressable> */}
 
-        {home.subjects && <SubjectsLayout subjects={home.subjects} />}
+        {home.error && !home.subjects ? (
+          <StateView kind="error" onRetry={() => home.refetch()} />
+        ) : (
+          home.subjects && <SubjectsLayout subjects={home.subjects} />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
