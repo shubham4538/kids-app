@@ -24,7 +24,9 @@ const pieceUrl = (type: string, value: string) =>
     ? `${IMAGE_BASE}/pattern/beads/${value}.png`
     : type === "puzzle"
       ? `${IMAGE_BASE}/pattern/puzzle/${value}.png` // value is "folder/name", e.g. shapes/circle
-      : `${IMAGE_BASE}/${type}/${value}.png`;
+      : type === "grid"
+        ? `${IMAGE_BASE}/pattern/grid/${value}.png`
+        : `${IMAGE_BASE}/${type}/${value}.png`;
 
 const shuffle = <T,>(list: T[]) => {
   const a = [...list];

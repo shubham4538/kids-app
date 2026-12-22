@@ -18,6 +18,12 @@ export type DragPayload = {
   extras?: string[];
 };
 
+export type DotPayload = {
+  rows: number;
+  cols: number;
+  edges: [number, number][];
+};
+
 export type LessonCard = {
   lessonNo: number;
   total: number;
@@ -30,14 +36,14 @@ export type LessonCard = {
 export type LessonQuestion = {
   id: string;
   category: string;
-  type: "mcq" | "fib" | "drag";
+  type: "mcq" | "fib" | "drag" | "dot";
   prompt: string;
   options: string[];
   correct_index: number;
   explanation: string | null;
   is_image: boolean;
   question_image: boolean;
-  payload?: DragPayload;
+  payload?: DragPayload | DotPayload;
 };
 
 export type LessonData = {

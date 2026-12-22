@@ -17,8 +17,9 @@ import { subjectsKey } from "@/hooks/use-subjects";
 import { feedback } from "@/lib/feedback";
 import { useBackConfirm } from "@/lib/navigate-back";
 import { useSpeech } from "@/lib/speech";
-import { LessonQuestion } from "@/services/user-lessons";
+import { DotPayload, DragPayload, LessonQuestion } from "@/services/user-lessons";
 import { useQueryClient } from "@tanstack/react-query";
+import DotQuestion from "./dot-question";
 import DragQuestion from "./drag-question";
 import QuestionLayout from "./question-layout";
 
@@ -64,6 +65,8 @@ function LessonPlay({
   const question = questions[current];
   const isLast = current === total - 1;
   const isDrag = question.type === "drag";
+  const isDot = question.type === "dot";
+  const isInteractive = isDrag || isDot;
 
   // useEffect(() => {
   //   questions.slice(current + 1, current + 4).forEach(preloadQuestion);
@@ -168,7 +171,13 @@ function LessonPlay({
         ) : isDrag ? (
           <DragQuestion
             key={question.id}
-            payload={question.payload!}
+            payload={question.payload as DragPayload}
+            onSolved={() => setSolved(true)}
+          />
+        ) : isDot ? (
+          <DotQuestion
+            key={question.id}
+            payload={question.payload as DotPayload}
             onSolved={() => setSolved(true)}
           />
         ) : (
@@ -189,15 +198,21 @@ function LessonPlay({
         title={
           !started
             ? "Get Started"
-            : isDrag || checked
+            : isInteractive || checked
               ? isLast
                 ? "Finish"
                 : "Continue"
               : "Check"
         }
-        disabled={started && (isDrag ? !solved : !checked && !selected)}
+        disabled={started && (isInteractive ? !solved : !checked && !selected)}
         onPress={
-          !started ? begin : isDrag ? finishDrag : !checked ? check : next
+          !started
+            ? begin
+            : isInteractive
+              ? finishDrag
+              : !checked
+                ? check
+                : next
         }
       />
     </SafeLayout>
