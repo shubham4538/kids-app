@@ -21,7 +21,8 @@ export function RootLayout() {
   const { session, loading } = useAuth();
   const loggedIn = !!session;
 
-  const { data: kids, isLoading: isKidsLoading } = useKids();
+  const { data: kids, isLoading: isKidsLoading } = useKids(loggedIn);
+  const hasKids = (kids?.kids.length ?? 0) > 0;
   const needsPick =
     loggedIn && !!kids && kids.kids.length > 1 && !kids.activeId;
 
@@ -33,24 +34,17 @@ export function RootLayout() {
   );
 
   useEffect(() => {
-    // AsyncStorage.removeItem("hasSeenOnboarding");
-    // AsyncStorage.removeItem("userDetails");
-    // AsyncStorage.removeItem("setupAnswers");
     AsyncStorage.getItem("hasSeenOnboarding").then((value) => {
       setHasSeenOnboarding(value === "true");
     });
   }, []);
 
-  console.log(
-    "kids:",
-    kids?.kids.length,
-    "active:",
-    kids?.activeId,
-    "needsPick:",
-    needsPick,
-  );
-
-  if (loading || !ready || (loggedIn && isKidsLoading))
+  if (
+    loading ||
+    !ready ||
+    hasSeenOnboarding === null ||
+    (loggedIn && isKidsLoading)
+  )
     return <StateView kind="loading" />;
 
   return (
@@ -63,11 +57,11 @@ export function RootLayout() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={loggedIn && !locked && !needsPick}>
+      <Stack.Protected guard={loggedIn && !locked && hasKids && !needsPick}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={loggedIn && !locked}>
+      <Stack.Protected guard={loggedIn && !locked && hasKids}>
         <Stack.Screen name="select-kid" />
       </Stack.Protected>
 

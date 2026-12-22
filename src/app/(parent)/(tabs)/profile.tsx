@@ -11,6 +11,7 @@ import {
 import SafeLayoutScroll from "@/components/layouts/safe-layout-scroll";
 import Section, { Separator } from "@/components/parent/section";
 import LogOutButton from "@/components/ui/buttons/button-logout";
+import { CURRENT_PLAN_ID, DUMMY_PLANS } from "@/constants/subscriptions";
 import { useAuth } from "@/context/auth-context";
 import { feedback } from "@/lib/feedback";
 import { useActiveKid, useExitParentArea } from "@/hooks/use-parent";
@@ -24,6 +25,8 @@ export default function ParentProfileScreen() {
   const { exit, isParentPhone } = useExitParentArea();
 
   const phone = session?.user?.phone ? `+${session.user.phone}` : "Not set";
+  const currentPlan =
+    DUMMY_PLANS.find((p) => p.id === CURRENT_PLAN_ID) ?? DUMMY_PLANS[0];
   const joined = session?.user?.created_at
     ? new Date(session.user.created_at).toLocaleDateString(undefined, {
         month: "short",
@@ -54,6 +57,42 @@ export default function ParentProfileScreen() {
         <InfoRow icon="people" label="Children" value={`${list.length}`} />
         <Separator />
         <InfoRow icon="calendar" label="Member since" value={joined} />
+      </Section>
+
+      {/* Subscription */}
+      <Section title="Subscription" icon="sparkles">
+        <View style={styles.row}>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>{currentPlan.name} plan</Text>
+            <Text style={styles.rowSubtitle}>{currentPlan.description}</Text>
+          </View>
+          <View style={styles.planPill}>
+            <Text style={styles.planPillText}>Active</Text>
+          </View>
+        </View>
+        <Separator />
+        <TouchableOpacity
+          style={styles.row}
+          activeOpacity={0.7}
+          onPress={() => {
+            feedback.tap();
+            router.push("/(parent)/plans");
+          }}
+        >
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>View plans</Text>
+            <Text style={styles.rowSubtitle}>
+              Compare plans and unlock unlimited learning
+            </Text>
+          </View>
+          <View style={[styles.rowIcon, styles.rowIconOrange]}>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={colors.primaryDark}
+            />
+          </View>
+        </TouchableOpacity>
       </Section>
 
       {/* Security */}
@@ -255,5 +294,21 @@ const styles = StyleSheet.create({
   },
   rowIconTurquoise: {
     backgroundColor: colors.turquoiseBg,
+  },
+  rowIconOrange: {
+    backgroundColor: colors.primaryBg + "70",
+  },
+  planPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    backgroundColor: colors.primaryBg,
+  },
+  planPillText: {
+    fontFamily: "QuicksandBold",
+    fontSize: 11,
+    color: colors.primaryDark,
   },
 });

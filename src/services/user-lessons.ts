@@ -3,10 +3,12 @@ import { supabase } from "@/lib/supabase";
 export type Hole = {
   piece: string;
   locked?: boolean;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  rotate?: number;
+  z?: number;
 };
 export type DragPayload = {
   piece_type: string;

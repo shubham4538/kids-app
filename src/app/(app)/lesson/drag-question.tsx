@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LayoutChangeEvent, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  ZoomIn,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -15,12 +16,15 @@ import { DragPayload, Hole } from "@/services/user-lessons";
 
 const IMAGE_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/public/images`;
 const ASPECT = 1520 / 2160; // the stand and string images
-const TRAY_H = 110;
+const TRAY_H = 130;
+const MAX_TRAY_SLOTS = 8;
 
 const pieceUrl = (type: string, value: string) =>
   type === "bead"
     ? `${IMAGE_BASE}/pattern/beads/${value}.png`
-    : `${IMAGE_BASE}/${type}/${value}.png`;
+    : type === "puzzle"
+      ? `${IMAGE_BASE}/pattern/puzzle/${value}.png` // value is "folder/name", e.g. shapes/circle
+      : `${IMAGE_BASE}/${type}/${value}.png`;
 
 const shuffle = <T,>(list: T[]) => {
   const a = [...list];
@@ -31,20 +35,30 @@ const shuffle = <T,>(list: T[]) => {
   return a;
 };
 
-type Target = { i: number; cx: number; cy: number; d: number; ok: boolean };
+type Target = {
+  i: number;
+  cx: number;
+  cy: number;
+  d: number;
+  ok: boolean;
+  rotate?: number;
+};
 
 function TrayBead(props: {
   uri: string;
   size: number;
   startX: number;
   startY: number;
+  initialRotate?: number;
   targets: Target[];
   onPlaced: (holeIndex: number) => void;
 }) {
-  const { uri, size, startX, startY, targets, onPlaced } = props;
+  const { uri, size, startX, startY, initialRotate = 0, targets, onPlaced } =
+    props;
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
   const sc = useSharedValue(1);
+  const rot = useSharedValue(initialRotate);
   const lift = useSharedValue(0);
   const wrongDrop = () => feedback.wrong();
 
@@ -61,17 +75,20 @@ function TrayBead(props: {
       const cx = startX + size / 2 + tx.value;
       const cy = startY + size / 2 + ty.value;
       let hit = -1;
+      let bestDist = Infinity;
       let wrong = false;
       for (let k = 0; k < targets.length; k++) {
         const t = targets[k];
         const dx = cx - t.cx;
         const dy = cy - t.cy;
-        if (Math.sqrt(dx * dx + dy * dy) < Math.max(t.d, 30)) {
-          if (t.ok) {
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < Math.max(t.d * 0.65, 34)) {
+          if (t.ok && dist < bestDist) {
             hit = k;
-            break;
+            bestDist = dist;
+          } else if (!t.ok) {
+            wrong = true;
           }
-          wrong = true;
         }
       }
 
@@ -79,6 +96,7 @@ function TrayBead(props: {
         const t = targets[hit];
         tx.value = withTiming(t.cx - size / 2 - startX, { duration: 120 });
         ty.value = withTiming(t.cy - size / 2 - startY, { duration: 120 });
+        rot.value = withTiming(t.rotate ?? 0, { duration: 120 });
         sc.value = withTiming(t.d / size, { duration: 120 }, (done) => {
           if (done) runOnJS(onPlaced)(t.i);
         });
@@ -86,16 +104,18 @@ function TrayBead(props: {
         if (wrong) runOnJS(wrongDrop)();
         tx.value = withSpring(0);
         ty.value = withSpring(0);
+        rot.value = withTiming(initialRotate, { duration: 120 });
         sc.value = withTiming(1, { duration: 120 });
         lift.value = 0;
       }
     });
 
   const style = useAnimatedStyle(() => ({
-    zIndex: lift.value ? 50 : 1,
+    zIndex: lift.value ? 100 : 20,
     transform: [
       { translateX: tx.value },
       { translateY: ty.value },
+      { rotate: `${rot.value}deg` },
       { scale: sc.value },
     ],
   }));
@@ -114,11 +134,15 @@ function TrayBead(props: {
           style,
         ]}
       >
-        <Image source={{ uri }} style={styles.fill} contentFit="contain" />
+        <Animated.View entering={ZoomIn.duration(180)} style={styles.fill}>
+          <Image source={{ uri }} style={styles.fill} contentFit="contain" />
+        </Animated.View>
       </Animated.View>
     </GestureDetector>
   );
 }
+
+type TrayItem = { id: number; value: string; rotate?: number };
 
 export default function DragQuestion({
   payload,
@@ -129,20 +153,35 @@ export default function DragQuestion({
 }) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [filled, setFilled] = useState<number[]>([]); // holes the child has filled
-  const [placed, setPlaced] = useState<number[]>([]); // tray beads already used
 
   const open = useMemo(
     () => payload.holes.map((h, i) => ({ ...h, i })).filter((h) => !h.locked),
     [payload],
   );
   // the pieces the open holes need, plus the generated extras, mixed up
-  const tray = useMemo(
+  const tray = useMemo<TrayItem[]>(
     () =>
-      shuffle([...open.map((h) => h.piece), ...(payload.extras ?? [])]).map(
-        (value, id) => ({ id, value }),
-      ),
+      shuffle([
+        ...open.map((h) => ({ value: h.piece, rotate: h.rotate })),
+        ...(payload.extras ?? []).map((value) => ({ value, rotate: 0 })),
+      ]).map((item, id) => ({ id, ...item })),
     [payload],
   );
+
+  // Show up to MAX_TRAY_SLOTS pieces at a time; each placed slot refills from the queue
+  const [trayState, setTrayState] = useState<{
+    slots: (TrayItem | null)[];
+    nextIdx: number;
+  }>(() => {
+    const count = Math.min(tray.length, MAX_TRAY_SLOTS);
+    return { slots: tray.slice(0, count), nextIdx: count };
+  });
+
+  useEffect(() => {
+    const count = Math.min(tray.length, MAX_TRAY_SLOTS);
+    setTrayState({ slots: tray.slice(0, count), nextIdx: count });
+    setFilled([]);
+  }, [tray]);
 
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -163,34 +202,74 @@ export default function DragQuestion({
   const boardLeft = (box.w - boardW) / 2;
   const boardTop = (box.h - TRAY_H - boardH) / 2;
 
-  const BEAD_SCALE = 1.1; // raise it until the circles touch, lower it if they overlap
-  const rect = (h: Hole) => {
-    const d = h.w * boardW * BEAD_SCALE;
-    const cx = boardLeft + (h.x + h.w / 2) * boardW;
-    const cy = boardTop + (h.y + h.h / 2) * boardH;
-    return { left: cx - d / 2, top: cy - d / 2, d };
+  // no coordinates and no background: the component places the holes itself
+  const auto =
+    !payload.background && payload.holes.every((h) => h.x === undefined);
+  const n = payload.holes.length;
+  const cols = n <= 3 ? n : n <= 8 ? 4 : 5;
+  const rowsN = Math.ceil(n / cols);
+  const areaH = box.h - TRAY_H;
+  const hg = 12;
+  const hs = Math.min(
+    110,
+    (box.w - 32 - (cols - 1) * hg) / cols,
+    (areaH - 32 - (rowsN - 1) * hg) / rowsN,
+  );
+
+  const rect = (h: Hole, i: number) => {
+    if (!auto) {
+      return {
+        left: boardLeft + h.x! * boardW,
+        top: boardTop + h.y! * boardH,
+        d: h.w! * boardW,
+      };
+    }
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    const inRow = row === rowsN - 1 ? n - row * cols : cols;
+    const rowW = inRow * hs + (inRow - 1) * hg;
+    const blockH = rowsN * hs + (rowsN - 1) * hg;
+    return {
+      left: (box.w - rowW) / 2 + col * (hs + hg),
+      top: (areaH - blockH) / 2 + row * (hs + hg),
+      d: hs,
+    };
   };
 
-  const gap = 8;
+  const slotCount = trayState.slots.length;
+  const gap = 10;
+  const rows = slotCount > 4 ? 2 : 1;
+  const perRow = Math.max(1, Math.ceil(slotCount / rows));
   const size = Math.min(
-    56,
-    (box.w - 24 - (tray.length - 1) * gap) / tray.length,
+    58,
+    (box.w - 24 - (perRow - 1) * gap) / perRow,
+    (TRAY_H - 16 - (rows - 1) * gap) / rows,
   );
-  const rowW = tray.length * size + (tray.length - 1) * gap;
-  const trayLeft = (box.w - rowW) / 2;
-  const trayTop = box.h - TRAY_H + (TRAY_H - size) / 2;
+
+  const trayPos = (k: number) => {
+    const row = Math.floor(k / perRow);
+    const col = k % perRow;
+    const inRow = row === rows - 1 ? slotCount - row * perRow : perRow; // the last row may be shorter
+    const rowW = inRow * size + (inRow - 1) * gap;
+    const blockH = rows * size + (rows - 1) * gap;
+    return {
+      x: (box.w - rowW) / 2 + col * (size + gap),
+      y: box.h - TRAY_H + (TRAY_H - blockH) / 2 + row * (size + gap),
+    };
+  };
 
   const targetsFor = (value: string): Target[] =>
     open
       .filter((h) => !filled.includes(h.i))
       .map((h) => {
-        const r = rect(h);
+        const r = rect(h, h.i);
         return {
           i: h.i,
           cx: r.left + r.d / 2,
           cy: r.top + r.d / 2,
           d: r.d,
           ok: h.piece === value,
+          rotate: h.rotate,
         };
       });
 
@@ -211,7 +290,7 @@ export default function DragQuestion({
       )}
 
       {payload.holes.map((h, i) => {
-        const r = rect(h);
+        const r = rect(h, i);
         const done = h.locked || filled.includes(i);
         const base = {
           position: "absolute" as const,
@@ -219,24 +298,28 @@ export default function DragQuestion({
           top: r.top,
           width: r.d,
           height: r.d,
+          zIndex: h.z ?? i,
+          transform: h.rotate ? [{ rotate: `${h.rotate}deg` }] : undefined,
         };
         if (done)
           return (
-            <Image
-              key={i}
-              source={{ uri: pieceUrl(payload.piece_type, h.piece) }}
-              style={base}
-              contentFit="contain"
-            />
+            <View key={i} style={base} pointerEvents="none">
+              <Image
+                source={{ uri: pieceUrl(payload.piece_type, h.piece) }}
+                style={styles.fill}
+                contentFit="contain"
+              />
+            </View>
           );
         if (payload.hole_style === "faded")
           return (
-            <Image
-              key={i}
-              source={{ uri: pieceUrl(payload.piece_type, h.piece) }}
-              style={[base, { opacity: 0.3 }]}
-              contentFit="contain"
-            />
+            <View key={i} style={[base, { opacity: 0.3 }]} pointerEvents="none">
+              <Image
+                source={{ uri: pieceUrl(payload.piece_type, h.piece) }}
+                style={styles.fill}
+                contentFit="contain"
+              />
+            </View>
           );
         if (payload.hole_style === "outline")
           return (
@@ -248,18 +331,27 @@ export default function DragQuestion({
         return null;
       })}
 
-      {tray.map((t, k) =>
-        placed.includes(t.id) ? null : (
+      {trayState.slots.map((t, k) =>
+        !t ? null : (
           <TrayBead
             key={t.id}
             uri={pieceUrl(payload.piece_type, t.value)}
             size={size}
-            startX={trayLeft + k * (size + gap)}
-            startY={trayTop}
+            startX={trayPos(k).x}
+            startY={trayPos(k).y}
+            initialRotate={t.rotate}
             targets={targetsFor(t.value)}
             onPlaced={(holeIndex) => {
               setFilled((f) => [...f, holeIndex]);
-              setPlaced((p) => [...p, t.id]);
+              setTrayState((prev) => {
+                const nextSlots = [...prev.slots];
+                nextSlots[k] =
+                  prev.nextIdx < tray.length ? tray[prev.nextIdx] : null;
+                return {
+                  slots: nextSlots,
+                  nextIdx: Math.min(prev.nextIdx + 1, tray.length),
+                };
+              });
             }}
           />
         ),
