@@ -42,7 +42,6 @@ export const OnboardingStaticScreen = () => {
 
   const handleRedirectToWelcome = async () => {
     await AsyncStorage.setItem("hasSeenOnboarding", "true");
-    console.log("Redirecting to Welcome Screen...");
     router.push("/(auth)");
   };
 

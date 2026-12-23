@@ -87,7 +87,6 @@ export default function SetupLayout({
   const continueNext = question ? !!answers[question.id] : false;
 
   const selectOption = (option: any) => {
-    console.log(option, question.id, answers);
     haptics.trigger("selection");
 
     setAnswers((prev) => ({

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { fetchUser, updateUser } from "@/services/user-service";
+import { fetchUser, updateUser, User } from "@/services/user-service";
 
 const userKey = ["user"] as const;
 
@@ -14,7 +14,13 @@ export const useUser = () =>
 export function useUpdateUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: updateUser,
-    onSuccess: () => qc.invalidateQueries({ queryKey: userKey }),
+    mutationFn: async (patch: Record<string, unknown>) => {
+      const me = qc.getQueryData<User>(userKey) ?? (await fetchUser());
+      return updateUser(me.id, patch);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: userKey });
+      qc.invalidateQueries({ queryKey: ["kids"] });
+    },
   });
 }

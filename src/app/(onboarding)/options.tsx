@@ -58,7 +58,6 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
       onFinish();
     } else {
       router.push("/(auth)");
-      console.log("Redirecting to Welcome Screen...");
     }
   };
 

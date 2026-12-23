@@ -21,14 +21,14 @@ export async function fetchUser() {
   return data as User;
 }
 
-export async function updateUser(patch: Record<string, unknown>) {
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("NOT_LOGGED_IN");
-
+export async function updateUser(
+  userId: string,
+  patch: Record<string, unknown>,
+) {
   const { error } = await supabase
     .from("users")
     .update(patch)
-    .eq("auth_user_id", auth.user.id);
+    .eq("id", userId);
 
   if (error) throw error;
 }

@@ -50,7 +50,6 @@ export default function AuthLayout({
       await sendOtp(mobile, isSignUp, name);
       setOtpSent(true);
     } catch (err) {
-      console.log(err);
       setError(
         err instanceof Error
           ? err.message

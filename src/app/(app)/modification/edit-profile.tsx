@@ -1,5 +1,4 @@
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -16,17 +15,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 
 import Avatar from "@/components/avatar";
-import { ButtonSecondary } from "@/components/ui/buttons/button-main";
 import { OptionSelect } from "@/components/ui/buttons/button-option";
 import ButtonPrimaryAnimated from "@/components/ui/buttons/ButtonPrimaryAnimated";
 import DatePicker from "@/components/ui/date-picker";
 import HeaderBack from "@/components/ui/header-back";
-import {
-  avatarSeeds,
-  avatarUrl,
-  Gender,
-  useUploadAvatar,
-} from "@/hooks/use-profile";
+import { avatarSeeds, avatarUrl, Gender } from "@/hooks/use-profile";
 import { useUpdateUser, useUser } from "@/hooks/use-user";
 import { feedback } from "@/lib/feedback";
 import { colors, fonts, fontSizes } from "@/theme/tokens";
@@ -65,7 +58,6 @@ function errorMessage(e: any): string {
 export default function EditProfileScreen() {
   const { data: user } = useUser();
   const updateUser = useUpdateUser();
-  const uploadAvatar = useUploadAvatar();
 
   const [form, setForm] = useState<FormState>({
     full_name: user?.full_name ?? "",
@@ -80,34 +72,13 @@ export default function EditProfileScreen() {
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  const saving = uploadAvatar.isPending || updateUser.isPending;
-  const error =
-    formError ||
-    errorMessage(uploadAvatar.error) ||
-    errorMessage(updateUser.error);
+  const saving = updateUser.isPending;
+  const error = formError || errorMessage(updateUser.error);
 
-  const pickPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.5,
-    });
-    if (result.canceled) return;
-    set("avatar_url", result.assets[0].uri); // uploaded only when the user saves
-    setPickerOpen(false);
-  };
-
-  const save = async () => {
+  const save = () => {
     const problem = validate(form);
     setFormError(problem);
     if (problem) return;
-
-    let avatar_url = form.avatar_url;
-    if (avatar_url?.startsWith("file:")) {
-      avatar_url = await uploadAvatar.mutateAsync(avatar_url).catch(() => null);
-      if (!avatar_url) return; // the error shows from uploadAvatar.error
-    }
 
     updateUser.mutate(
       {
@@ -115,7 +86,7 @@ export default function EditProfileScreen() {
         username: form.username,
         date_of_birth: form.date_of_birth?.toISOString() ?? null,
         gender: form.gender,
-        avatar_url,
+        avatar_url: form.avatar_url,
       },
       {
         onSuccess: () => {
@@ -211,7 +182,6 @@ export default function EditProfileScreen() {
             set("avatar_url", url);
             setPickerOpen(false);
           }}
-          onUpload={pickPhoto}
         />
       </SafeAreaView>
     </>
@@ -223,13 +193,11 @@ function AvatarSheet({
   selected,
   onClose,
   onPick,
-  onUpload,
 }: {
   visible: boolean;
   selected: string | null;
   onClose: () => void;
   onPick: (url: string) => void;
-  onUpload: () => void;
 }) {
   return (
     <Modal
@@ -259,16 +227,6 @@ function AvatarSheet({
             );
           })}
         </View>
-
-        <ButtonSecondary
-          title="Upload a photo"
-          onPress={onUpload}
-          // style={{
-          //   backgroundColor: colors.purpleLight,
-          //   borderColor: colors.purpleBorder,
-          // }}
-          // textStyle={{ color: PURPLE }}
-        />
       </View>
     </Modal>
   );

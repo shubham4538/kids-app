@@ -55,14 +55,6 @@
         }
       ],
       [
-        "expo-image-picker",
-        {
-          "photosPermission": "Lumio uses your photos only when you choose a profile picture.",
-          "cameraPermission": false,
-          "microphonePermission": false
-        }
-      ],
-      [
         "expo-notifications",
         {
           "color": "#8D56EB",
