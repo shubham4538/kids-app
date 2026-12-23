@@ -3,14 +3,14 @@ import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
 
-import SafeLayout from "@/components/layouts/safe-layout";
+import SafeLayoutScroll from "@/components/layouts/safe-layout-scroll";
 import HeaderBack from "@/components/ui/header-back";
 import { feedback } from "@/lib/feedback";
 import { requestPhoneChange, verifyPhoneChange } from "@/services/auth-service";
@@ -63,89 +63,89 @@ export default function ParentChangePhoneScreen() {
   };
 
   return (
-    <SafeLayout>
+    <>
       <HeaderBack title="Change Phone" />
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text style={styles.title}>
-          {sentTo ? "Enter OTP" : "Change phone"}
-        </Text>
-        <Text style={styles.subtitle}>
-          {sentTo
-            ? `We sent a 6-digit code to ${sentTo}`
-            : "We'll send a code to your new number to confirm it."}
-        </Text>
+      <SafeLayoutScroll keyboardShouldPersistTaps="handled">
+        <View style={styles.content}>
+          <Text style={styles.title}>
+            {sentTo ? "Enter OTP" : "Change phone"}
+          </Text>
+          <Text style={styles.subtitle}>
+            {sentTo
+              ? `We sent a 6-digit code to ${sentTo}`
+              : "We'll send a code to your new number to confirm it."}
+          </Text>
 
-        {sentTo ? (
-          <TextInput
-            key="otp"
-            style={[styles.input, styles.otpInput]}
-            placeholder="------"
-            placeholderTextColor={colors.textSecondary}
-            value={token}
-            onChangeText={setToken}
-            keyboardType="number-pad"
-            autoComplete="sms-otp"
-            maxLength={6}
-            autoFocus
-          />
-        ) : (
-          <TextInput
-            key="phone"
-            style={styles.input}
-            placeholder="New phone number"
-            placeholderTextColor={colors.textSecondary}
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            autoFocus
-          />
-        )}
-
-        {error && <Text style={styles.error}>{error.message}</Text>}
-
-        <TouchableOpacity
-          style={[styles.button, (!canSubmit || pending) && styles.buttonDisabled]}
-          onPress={handleSubmit}
-          disabled={!canSubmit || pending}
-          activeOpacity={0.8}
-        >
-          {pending ? (
-            <ActivityIndicator color="#FFFFFF" />
+          {sentTo ? (
+            <TextInput
+              key="otp"
+              style={[styles.input, styles.otpInput]}
+              placeholder="------"
+              placeholderTextColor={colors.textSecondary}
+              value={token}
+              onChangeText={setToken}
+              keyboardType="number-pad"
+              autoComplete="sms-otp"
+              maxLength={6}
+              autoFocus
+            />
           ) : (
-            <Text style={styles.buttonText}>
-              {sentTo ? "Verify" : "Send OTP"}
-            </Text>
+            <TextInput
+              key="phone"
+              style={styles.input}
+              placeholder="New phone number"
+              placeholderTextColor={colors.textSecondary}
+              value={phone}
+              onChangeText={setPhone}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              autoFocus
+            />
           )}
-        </TouchableOpacity>
 
-        {sentTo && (
+          {error && <Text style={styles.error}>{error.message}</Text>}
+
           <TouchableOpacity
-            onPress={() => {
-              feedback.tap();
-              sendMutation.reset();
-              verifyMutation.reset();
-              setSentTo(null);
-              setToken("");
-            }}
+            style={[
+              styles.button,
+              (!canSubmit || pending) && styles.buttonDisabled,
+            ]}
+            onPress={handleSubmit}
+            disabled={!canSubmit || pending}
+            activeOpacity={0.8}
           >
-            <Text style={styles.footer}>
-              Wrong number? <Text style={styles.link}>Change it</Text>
-            </Text>
+            {pending ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.buttonText}>
+                {sentTo ? "Verify" : "Send OTP"}
+              </Text>
+            )}
           </TouchableOpacity>
-        )}
-      </ScrollView>
-    </SafeLayout>
+
+          {sentTo && (
+            <TouchableOpacity
+              onPress={() => {
+                feedback.tap();
+                sendMutation.reset();
+                verifyMutation.reset();
+                setSentTo(null);
+                setToken("");
+              }}
+            >
+              <Text style={styles.footer}>
+                Wrong number? <Text style={styles.link}>Change it</Text>
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </SafeLayoutScroll>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    flexGrow: 1,
-    padding: 24,
     gap: 16,
   },
   title: {

@@ -69,39 +69,6 @@ export async function uploadAvatar(userId: string, fileUri: string) {
   return `${STORAGE_AVATAR_PREFIX}${path}`;
 }
 
-// Days between asking for deletion and the account being deleted
-// (game_rules.deletion_grace_days, from config/game-rules.js)
-export async function fetchDeletionGraceDays() {
-  const { data, error } = await supabase.from("game_rules").select("deletion_grace_days").single();
-  if (error) throw error;
-  return data.deletion_grace_days as number;
-}
-
-// Schedules deletion of the account and all its data. Photos are removed
-// now (files can't be deleted later from the database); everything else is
-// deleted by a daily job on the due date. The child is signed out: signing
-// in again before the due date cancels the deletion (database trigger).
-// Returns the due date, or null when the grace period is 0 (deleted now).
-export async function requestAccountDeletion(userId: string) {
-  const { data: files, error: listError } = await supabase.storage.from(AVATAR_BUCKET).list(userId);
-  if (listError) throw listError;
-  if (files.length) {
-    const { error } = await supabase.storage
-      .from(AVATAR_BUCKET)
-      .remove(files.map((f) => `${userId}/${f.name}`));
-    if (error) throw error;
-  }
-  const { data, error } = await supabase.rpc("request_account_deletion");
-  if (error) throw error;
-  await supabase.auth.signOut({ scope: "local" });
-  return data as string | null;
-}
-
-export async function cancelAccountDeletion() {
-  const { error } = await supabase.rpc("cancel_account_deletion");
-  if (error) throw error;
-}
-
 export async function getAvatarSignedUrl(path: string) {
   const { data, error } = await supabase.storage
     .from(AVATAR_BUCKET)
